@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flotte de bus — BusTickets Agence</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { display: flex; min-height: 100vh; background: #f1f5f9; }
+    .sidebar { width: 260px; background: var(--dark); min-height: 100vh; display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; }
+    .sidebar-brand { padding: 24px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+    .sidebar-brand .logo { width: 42px; height: 42px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: white; }
+    .sidebar-brand h2 { color: white; font-size: 1.2rem; font-weight: 800; }
+    .sidebar-brand h2 span { color: var(--secondary); }
+    .sidebar-section { padding: 20px 16px 8px; font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; }
+    .sidebar-nav { padding: 0 12px; flex: 1; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; color: rgba(255,255,255,0.6); font-size: 0.92rem; font-weight: 500; cursor: pointer; transition: var(--transition); margin-bottom: 4px; text-decoration: none; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+    .nav-item.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 4px 14px rgba(37,99,235,0.4); }
+    .nav-item .nav-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+    .nav-item.active .nav-icon { background: rgba(255,255,255,0.2); }
+    .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .user-info { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.06); }
+    .user-avatar { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--secondary), var(--secondary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.95rem; flex-shrink: 0; }
+    .user-name { color: white; font-size: 0.88rem; font-weight: 600; }
+    .user-role { color: rgba(255,255,255,0.4); font-size: 0.75rem; }
+    .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+    .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 32px; height: 68px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm); }
+    .topbar-left h1 { font-size: 1.25rem; font-weight: 800; color: var(--dark); }
+    .topbar-left p { font-size: 0.82rem; color: var(--gray); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .content { padding: 32px; flex: 1; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: white; border-radius: var(--radius); padding: 20px; border: 1px solid var(--border); display: flex; align-items: center; gap: 16px; transition: var(--transition); }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .stat-info .num { font-size: 1.6rem; font-weight: 800; color: var(--dark); }
+    .stat-info .lbl { font-size: 0.8rem; color: var(--gray); font-weight: 500; }
+
+    .bus-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 28px; }
+    .bus-card { background: white; border-radius: var(--radius-lg); border: 2px solid var(--border); overflow: hidden; transition: var(--transition); }
+    .bus-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+    .bus-card-header { padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .bus-icon-wrap { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .bus-plate { font-size: 1.1rem; font-weight: 800; color: var(--dark); }
+    .bus-agency { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+    .bus-status-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .bus-status-dot.available { background: var(--success); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+    .bus-status-dot.maintenance { background: var(--warning); box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+    .bus-status-dot.inactive { background: var(--error); box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
+    .bus-card-body { padding: 20px 24px; }
+    .bus-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .bus-detail-item .lbl { font-size: 0.72rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .bus-detail-item .val { font-size: 0.92rem; font-weight: 700; color: var(--dark); }
+    .seat-visual { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 16px; }
+    .seat-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--primary-light); border: 1px solid var(--primary); }
+    .seat-dot.occupied { background: var(--primary); }
+    .bus-card-footer { padding: 14px 24px; background: var(--bg); display: flex; gap: 8px; border-top: 1px solid var(--border); }
+    .bus-action-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: white; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--gray); }
+    .bus-action-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .bus-action-btn.danger:hover { border-color: var(--error); color: var(--error); background: #fee2e2; }
+
+    .class-tag { padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+    .class-standard { background: #dbeafe; color: #1e40af; }
+    .class-vip { background: #fef3c7; color: #92400e; }
+    .class-express { background: #fce7f3; color: #9d174d; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: white; border-radius: var(--radius-lg); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.25); animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { padding: 24px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 1.1rem; font-weight: 800; color: var(--dark); }
+    .modal-close { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--gray); transition: var(--transition); }
+    .modal-close:hover { background: #fee2e2; color: var(--error); }
+    .modal-body { padding: 28px; }
+    .modal-footer { padding: 20px 28px; border-top: 1px solid var(--border); display: flex; gap: 12px; justify-content: flex-end; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .class-selector { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 8px; }
+    .class-option { border: 2px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; cursor: pointer; transition: var(--transition); }
+    .class-option:hover { border-color: var(--primary); }
+    .class-option.selected { border-color: var(--primary); background: var(--primary-light); }
+    .class-option .class-icon { font-size: 1.4rem; margin-bottom: 6px; }
+    .class-option .class-name { font-size: 0.85rem; font-weight: 700; color: var(--dark); }
+    .class-option .class-desc { font-size: 0.72rem; color: var(--gray); margin-top: 2px; }
+
+    .empty-state { text-align: center; padding: 60px 40px; }
+    .empty-state .icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+    .empty-state p { font-size: 0.9rem; color: var(--gray); margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo"><i class="fa-solid fa-bus"></i></div>
+    <h2>Bus<span>Tickets</span></h2>
+  </div>
+  <div class="sidebar-nav">
+    <div class="sidebar-section">Principal</div>
+    <a class="nav-item" href="dashboard.html"><div class="nav-icon"><i class="fa-solid fa-chart-pie"></i></div>Tableau de bord</a>
+    <a class="nav-item" href="voyages.html"><div class="nav-icon"><i class="fa-solid fa-route"></i></div>Voyages</a>
+    <a class="nav-item" href="tickets.html"><div class="nav-icon"><i class="fa-solid fa-ticket"></i></div>Tickets</a>
+    <a class="nav-item active" href="flotte.html"><div class="nav-icon"><i class="fa-solid fa-bus"></i></div>Flotte de bus</a>
+    <a class="nav-item" href="embarquement.html"><div class="nav-icon"><i class="fa-solid fa-qrcode"></i></div>Embarquement</a>
+    <div class="sidebar-section">Rapports</div>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-chart-line"></i></div>Statistiques</a>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-file-export"></i></div>Exports</a>
+    <div class="sidebar-section">Paramètres</div>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-gear"></i></div>Paramètres</a>
+    <a class="nav-item" href="#" onclick="logout()"><div class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></div>Déconnexion</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div><div class="user-name" id="user-name">Chargement...</div><div class="user-role">Manager Agence</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Flotte de bus</h1>
+      <p>Gérez vos véhicules et leur disponibilité</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline" onclick="loadBuses()"><i class="fa-solid fa-rotate"></i> Actualiser</button>
+      <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Ajouter un bus</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#eff6ff;color:var(--primary);"><i class="fa-solid fa-bus"></i></div>
+        <div class="stat-info"><div class="num" id="s-total">0</div><div class="lbl">Total bus</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f0fdf4;color:var(--success);"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-info"><div class="num" id="s-available">0</div><div class="lbl">Disponibles</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7;color:var(--warning);"><i class="fa-solid fa-wrench"></i></div>
+        <div class="stat-info"><div class="num" id="s-maintenance">0</div><div class="lbl">En maintenance</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#faf5ff;color:#7c3aed;"><i class="fa-solid fa-couch"></i></div>
+        <div class="stat-info"><div class="num" id="s-seats">0</div><div class="lbl">Sièges total</div></div>
+      </div>
+    </div>
+
+    <div class="bus-grid" id="bus-grid">
+      <div style="grid-column:span 3;text-align:center;padding:60px;color:var(--gray);">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;"></i>
+        <p style="margin-top:12px;">Chargement de la flotte...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AJOUTER BUS -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fa-solid fa-bus" style="color:var(--primary);margin-right:8px;"></i>Ajouter un bus</div>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-alert"></div>
+      <div class="form-group">
+        <label class="form-label">Numéro d'immatriculation *</label>
+        <div class="input-icon">
+          <i class="fa-solid fa-bus icon"></i>
+          <input type="text" id="f-plate" class="form-control" placeholder="Ex: LT-2026-CM"/>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Nombre de sièges *</label>
+          <input type="number" id="f-seats" class="form-control" placeholder="Ex: 40" min="10" max="70"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Statut</label>
+          <select class="form-control" id="f-status">
+            <option value="available">Disponible</option>
+            <option value="maintenance">En maintenance</option>
+            <option value="inactive">Inactif</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Classe du bus *</label>
+        <div class="class-selector">
+          <div class="class-option selected" onclick="selectClass(this,'standard')">
+            <div class="class-icon">🚌</div>
+            <div class="class-name">Standard</div>
+            <div class="class-desc">Confort basique</div>
+          </div>
+          <div class="class-option" onclick="selectClass(this,'vip')">
+            <div class="class-icon">⭐</div>
+            <div class="class-name">VIP</div>
+            <div class="class-desc">Grand confort</div>
+          </div>
+          <div class="class-option" onclick="selectClass(this,'express')">
+            <div class="class-icon">🚀</div>
+            <div class="class-name">Express</div>
+            <div class="class-desc">Rapide & direct</div>
+          </div>
+        </div>
+        <input type="hidden" id="f-class" value="standard"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveBus()" id="save-btn">
+        <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+  const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+  if (!token) window.location.href = 'login.html';
+  if (user.full_name) {
+    document.getElementById('user-name').textContent = user.full_name;
+    document.getElementById('user-avatar').textContent = user.full_name.charAt(0).toUpperCase();
+  }
+
+  function classTag(cls) {
+    const map = { standard: ['Standard','class-standard'], vip: ['⭐ VIP','class-vip'], express: ['🚀 Express','class-express'] };
+    const [label, css] = map[cls] || map.standard;
+    return `<span class="class-tag ${css}">${label}</span>`;
+  }
+
+  function classIcon(cls) {
+    return { standard: '🚌', vip: '⭐', express: '🚀' }[cls] || '🚌';
+  }
+
+  function classBg(cls) {
+    return { standard: '#eff6ff', vip: '#fef3c7', express: '#fce7f3' }[cls] || '#eff6ff';
+  }
+
+  function statusLabel(s) {
+    return { available: ['✅ Disponible', 'available'], maintenance: ['🔧 Maintenance', 'maintenance'], inactive: ['❌ Inactif', 'inactive'] }[s] || ['✅ Disponible', 'available'];
+  }
+
+  async function loadBuses() {
+    try {
+      const res = await fetch(`${API}/buses/all`, { headers: { 'Authorization': `Bearer ${token}` } });
+      const buses = await res.json();
+
+      document.getElementById('s-total').textContent = buses.length;
+      document.getElementById('s-available').textContent = buses.filter(b => b.status === 'available').length;
+      document.getElementById('s-maintenance').textContent = buses.filter(b => b.status === 'maintenance').length;
+      document.getElementById('s-seats').textContent = buses.reduce((sum, b) => sum + b.total_seats, 0);
+
+      const grid = document.getElementById('bus-grid');
+      if (!buses.length) {
+        grid.innerHTML = `<div style="grid-column:span 3;">
+          <div class="empty-state">
+            <div class="icon">🚌</div>
+            <h3>Aucun bus dans la flotte</h3>
+            <p>Ajoutez votre premier véhicule pour commencer</p>
+            <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Ajouter un bus</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = buses.map(b => {
+        const [sLabel, sCss] = statusLabel(b.status);
+        const seats = Array.from({length: Math.min(b.total_seats, 40)}, (_, i) => `<div class="seat-dot ${i < Math.floor(b.total_seats * 0.6) ? 'occupied' : ''}"></div>`).join('');
+        return `
+        <div class="bus-card">
+          <div class="bus-card-header">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="bus-icon-wrap" style="background:${classBg(b.class)};">${classIcon(b.class)}</div>
+              <div>
+                <div class="bus-plate">${b.plate_number}</div>
+                <div class="bus-agency">${b.agency_name || 'Agence'}</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+              <div class="bus-status-dot ${sCss}"></div>
+              ${classTag(b.class)}
+            </div>
+          </div>
+          <div class="bus-card-body">
+            <div class="bus-detail-grid">
+              <div class="bus-detail-item">
+                <div class="lbl">Capacité</div>
+                <div class="val">${b.total_seats} sièges</div>
+              </div>
+              <div class="bus-detail-item">
+                <div class="lbl">Statut</div>
+                <div class="val">${sLabel}</div>
+              </div>
+              <div class="bus-detail-item">
+                <div class="lbl">Classe</div>
+                <div class="val">${b.class}</div>
+              </div>
+              <div class="bus-detail-item">
+                <div class="lbl">ID</div>
+                <div class="val">#${b.id}</div>
+              </div>
+            </div>
+            <div style="font-size:0.72rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Occupation estimée</div>
+            <div class="seat-visual">${seats}</div>
+          </div>
+          <div class="bus-card-footer">
+            <button class="bus-action-btn" onclick="editBus(${b.id})"><i class="fa-solid fa-pen"></i> Modifier</button>
+            <button class="bus-action-btn" onclick="toggleMaintenance(${b.id}, '${b.status}')"><i class="fa-solid fa-wrench"></i> Maintenance</button>
+            <button class="bus-action-btn danger" onclick="deleteBus(${b.id})"><i class="fa-solid fa-trash"></i> Supprimer</button>
+          </div>
+        </div>`;
+      }).join('');
+    } catch(e) {
+      document.getElementById('bus-grid').innerHTML = `<div style="grid-column:span 3;text-align:center;padding:40px;color:var(--error);">Erreur de chargement</div>`;
+    }
+  }
+
+  function openModal() {
+    document.getElementById('modal-alert').innerHTML = '';
+    document.getElementById('f-plate').value = '';
+    document.getElementById('f-seats').value = '';
+    document.getElementById('f-status').value = 'available';
+    document.getElementById('f-class').value = 'standard';
+    document.querySelectorAll('.class-option').forEach(o => o.classList.remove('selected'));
+    document.querySelector('.class-option').classList.add('selected');
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+  function selectClass(el, cls) {
+    document.querySelectorAll('.class-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('f-class').value = cls;
+  }
+
+  async function saveBus() {
+    const plate = document.getElementById('f-plate').value.trim();
+    const seats = document.getElementById('f-seats').value;
+    const status = document.getElementById('f-status').value;
+    const cls = document.getElementById('f-class').value;
+
+    if (!plate || !seats) { showAlert('Veuillez remplir tous les champs.', 'warning'); return; }
+
+    const btn = document.getElementById('save-btn');
+    btn.innerHTML = '<span class="loader"></span> Enregistrement...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API}/buses`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ plate_number: plate, total_seats: parseInt(seats), status, class: cls })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showAlert('✅ Bus ajouté avec succès !', 'success');
+        setTimeout(() => { closeModal(); loadBuses(); }, 1000);
+      } else {
+        showAlert(data.message || 'Erreur');
+      }
+    } catch(e) { showAlert('Impossible de joindre le serveur.'); }
+    finally {
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Enregistrer';
+      btn.disabled = false;
+    }
+  }
+
+  async function toggleMaintenance(id, currentStatus) {
+    const newStatus = currentStatus === 'maintenance' ? 'available' : 'maintenance';
+    const msg = newStatus === 'maintenance' ? 'Mettre ce bus en maintenance ?' : 'Remettre ce bus en service ?';
+    if (!confirm(msg)) return;
+    try {
+      await fetch(`${API}/buses/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ status: newStatus })
+      });
+      loadBuses();
+    } catch(e) { alert('Erreur'); }
+  }
+
+  async function deleteBus(id) {
+    if (!confirm('Supprimer ce bus ? Cette action est irréversible.')) return;
+    try {
+      await fetch(`${API}/buses/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      loadBuses();
+    } catch(e) { alert('Erreur'); }
+  }
+
+  function editBus(id) { openModal(); }
+
+  function showAlert(msg, type='error') {
+    const icons = { error:'circle-xmark', success:'circle-check', warning:'triangle-exclamation' };
+    document.getElementById('modal-alert').innerHTML = `<div class="alert alert-${type}"><i class="fa-solid fa-${icons[type]}"></i> ${msg}</div>`;
+  }
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+  function logout() { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = 'login.html'; }
+
+  loadBuses();
+</script>
+</body>
+</html>

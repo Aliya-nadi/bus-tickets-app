@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Connexion — BusTickets</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1d4ed8 100%);
+    }
+    .auth-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px;
+      color: white;
+    }
+    .auth-left .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 60px;
+      align-self: flex-start;
+    }
+    .auth-left .brand .logo-icon {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .auth-left .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+    .auth-left .brand h1 span { color: #f97316; }
+    .auth-illustration {
+      text-align: center;
+    }
+    .auth-illustration .big-icon {
+      font-size: 7rem;
+      margin-bottom: 30px;
+      filter: drop-shadow(0 10px 30px rgba(0,0,0,0.3));
+    }
+    .auth-illustration h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+    .auth-illustration p {
+      font-size: 1rem;
+      opacity: 0.75;
+      max-width: 380px;
+      line-height: 1.7;
+    }
+    .features {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-self: flex-start;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 14px 20px;
+      border-radius: 12px;
+    }
+    .feature-item .fi-icon {
+      width: 38px; height: 38px;
+      background: rgba(249,115,22,0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f97316;
+      font-size: 1rem;
+    }
+    .feature-item p { font-size: 0.9rem; opacity: 0.9; font-weight: 500; }
+
+    /* RIGHT */
+    .auth-right {
+      width: 480px;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 52px;
+      box-shadow: -20px 0 60px rgba(0,0,0,0.2);
+    }
+    .auth-form-wrap { width: 100%; }
+    .auth-form-wrap .top-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .auth-form-wrap h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+    .auth-form-wrap .subtitle {
+      font-size: 0.92rem;
+      color: var(--gray);
+      margin-bottom: 36px;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: var(--gray-light);
+      font-size: 0.85rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .forgot-link {
+      font-size: 0.875rem;
+      color: var(--primary);
+      font-weight: 600;
+      float: right;
+      margin-top: -4px;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+    .register-link {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+    .register-link a {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .register-link a:hover { text-decoration: underline; }
+    .show-pass {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-light);
+      cursor: pointer;
+      font-size: 1rem;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .show-pass:hover { color: var(--primary); }
+    @media (max-width: 900px) {
+      .auth-left { display: none; }
+      .auth-right { width: 100%; padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- GAUCHE -->
+  <div class="auth-left">
+    <div class="brand">
+      <div class="logo-icon"><i class="fa-solid fa-bus"></i></div>
+      <h1>Bus<span>Tickets</span></h1>
+    </div>
+    <div class="auth-illustration">
+      <div class="big-icon">🚌</div>
+      <h2>Voyagez en toute sérénité</h2>
+      <p>Réservez vos billets de bus en ligne, choisissez votre siège et recevez votre ticket avec QR code instantanément.</p>
+    </div>
+    <div class="features">
+      <div class="feature-item">
+        <div class="fi-icon"><i class="fa-solid fa-bolt"></i></div>
+        <p>Réservation rapide en moins de 2 minutes</p>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon"><i class="fa-solid fa-qrcode"></i></div>
+        <p>Ticket électronique avec QR code unique</p>
+      </div>
+      <div class="feature-item">
+        <div class="fi-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <p>Paiement sécurisé Mobile Money & carte</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DROITE -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <div class="top-label">
+        <i class="fa-solid fa-lock"></i> Espace sécurisé
+      </div>
+      <h2>Bon retour 👋</h2>
+      <p class="subtitle">Connectez-vous à votre compte pour continuer</p>
+
+      <div id="alert-box"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label">Adresse email</label>
+          <div class="input-icon">
+            <i class="fa-solid fa-envelope icon"></i>
+            <input type="email" id="email" class="form-control"
+                   placeholder="exemple@email.com" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Mot de passe
+            <a href="#" class="forgot-link">Mot de passe oublié ?</a>
+          </label>
+          <div class="input-icon" style="position:relative;">
+            <i class="fa-solid fa-lock icon"></i>
+            <input type="password" id="password" class="form-control"
+                   placeholder="••••••••" required/>
+            <button type="button" class="show-pass" onclick="togglePass()">
+              <i class="fa-solid fa-eye" id="eye-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+          <input type="checkbox" id="remember" style="width:16px;height:16px;accent-color:var(--primary);"/>
+          <label for="remember" style="font-size:0.9rem;color:var(--gray);cursor:pointer;">
+            Se souvenir de moi
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-full" id="submit-btn">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          Se connecter
+        </button>
+      </form>
+
+      <div class="divider">ou</div>
+
+      <button class="btn btn-outline btn-full" onclick="window.location.href='../index.html'">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        Continuer sans compte
+      </button>
+
+      <div class="register-link">
+        Pas encore de compte ?
+        <a href="register.html">Créer un compte</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+
+    function togglePass() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    function showAlert(message, type = 'error') {
+      const box = document.getElementById('alert-box');
+      const icons = { error: 'circle-xmark', success: 'circle-check', warning: 'triangle-exclamation' };
+      box.innerHTML = `
+        <div class="alert alert-${type}">
+          <i class="fa-solid fa-${icons[type]}"></i> ${message}
+        </div>`;
+      setTimeout(() => box.innerHTML = '', 4000);
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      btn.innerHTML = '<span class="loader"></span> Connexion...';
+      btn.disabled = true;
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch(`${API}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          showAlert('Connexion réussie ! Redirection...', 'success');
+          setTimeout(() => {
+            const role = data.user.role;
+            if (role === 'traveler') window.location.href = '../index.html';
+            else window.location.href = 'dashboard.html';
+          }, 1200);
+        } else {
+          showAlert(data.message || 'Erreur de connexion');
+        }
+      } catch (err) {
+        showAlert('Impossible de joindre le serveur. Vérifiez votre connexion.');
+      } finally {
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Se connecter';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

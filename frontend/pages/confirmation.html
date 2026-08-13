@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Confirmation — BusTickets</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { background: #f1f5f9; min-height: 100vh; }
+    .navbar { background: white; border-bottom: 1px solid var(--border); padding: 0 60px; height: 68px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-sm); }
+    .navbar-brand { display: flex; align-items: center; gap: 12px; font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+    .navbar-brand .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; }
+    .navbar-brand span { color: var(--secondary); }
+    .confirmation-wrap { max-width: 700px; margin: 50px auto; padding: 0 24px; }
+    .success-header { text-align: center; margin-bottom: 32px; }
+    .success-icon { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--success), #34d399); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: white; margin: 0 auto 20px; box-shadow: 0 10px 30px rgba(16,185,129,0.35); animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275); }
+    @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .success-title { font-size: 2rem; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+    .success-subtitle { font-size: 1rem; color: var(--gray); }
+    .ticket-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.12); margin-bottom: 24px; border: 1px solid var(--border); }
+    .ticket-header { background: linear-gradient(135deg, var(--dark), #1e3a8a); padding: 28px 32px; color: white; display: flex; align-items: center; justify-content: space-between; }
+    .ticket-brand { display: flex; align-items: center; gap: 10px; }
+    .ticket-brand .logo { width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .ticket-brand-name { font-size: 1.1rem; font-weight: 800; }
+    .ticket-brand-name span { color: var(--secondary); }
+    .ticket-ref { text-align: right; }
+    .ticket-ref-label { font-size: 0.72rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; }
+    .ticket-ref-num { font-size: 1.1rem; font-weight: 800; color: var(--secondary); letter-spacing: 2px; }
+    .ticket-route { padding: 28px 32px; display: flex; align-items: center; gap: 20px; border-bottom: 1px dashed var(--border); }
+    .ticket-city { text-align: center; flex: 1; }
+    .ticket-city-time { font-size: 2rem; font-weight: 800; color: var(--dark); }
+    .ticket-city-name { font-size: 0.9rem; color: var(--gray); font-weight: 600; margin-top: 4px; }
+    .ticket-middle { flex: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .ticket-duration { background: var(--primary-light); color: var(--primary); padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+    .ticket-line { width: 100%; height: 2px; background: linear-gradient(to right, var(--primary), var(--secondary)); border-radius: 2px; position: relative; }
+    .ticket-line::before { content: '●'; position: absolute; left: -6px; top: -8px; color: var(--primary); font-size: 0.8rem; }
+    .ticket-line::after { content: '▶'; position: absolute; right: -8px; top: -8px; color: var(--secondary); font-size: 0.8rem; }
+    .ticket-distance { font-size: 0.75rem; color: var(--gray-light); font-weight: 500; }
+    .ticket-details { padding: 24px 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-bottom: 1px dashed var(--border); }
+    .ticket-detail-label { font-size: 0.72rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .ticket-detail-value { font-size: 0.95rem; font-weight: 700; color: var(--dark); }
+    .ticket-tear { display: flex; align-items: center; gap: 0; position: relative; margin: 0 -1px; }
+    .tear-circle { width: 28px; height: 28px; border-radius: 50%; background: #f1f5f9; border: 1px solid var(--border); flex-shrink: 0; }
+    .tear-line { flex: 1; border-top: 2px dashed var(--border); }
+    .ticket-qr { padding: 28px 32px; display: flex; align-items: center; gap: 28px; }
+    .qr-box { width: 120px; height: 120px; border: 3px solid var(--dark); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; background: white; }
+    .qr-box img { width: 100%; height: 100%; }
+    .qr-info { flex: 1; }
+    .qr-info h4 { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+    .qr-info p { font-size: 0.85rem; color: var(--gray); line-height: 1.6; margin-bottom: 12px; }
+    .qr-status { display: inline-flex; align-items: center; gap: 8px; background: #d1fae5; color: #065f46; padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; }
+    .ticket-actions { padding: 20px 32px; background: var(--bg); display: flex; gap: 12px; flex-wrap: wrap; }
+    .info-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .info-card { background: white; border-radius: var(--radius); padding: 20px; border: 1px solid var(--border); display: flex; gap: 14px; align-items: flex-start; }
+    .info-card-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .info-card h4 { font-size: 0.9rem; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+    .info-card p { font-size: 0.82rem; color: var(--gray); line-height: 1.5; }
+    .next-steps { background: white; border-radius: var(--radius-lg); padding: 28px; border: 1px solid var(--border); margin-bottom: 24px; }
+    .next-steps h3 { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 20px; }
+    .next-step-item { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+    .next-step-item:last-child { margin-bottom: 0; }
+    .next-step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .next-step-content h4 { font-size: 0.9rem; font-weight: 700; color: var(--dark); margin-bottom: 2px; }
+    .next-step-content p { font-size: 0.82rem; color: var(--gray); }
+    .home-btn-wrap { text-align: center; padding-bottom: 40px; }
+    @media print {
+      .navbar, .ticket-actions, .info-cards, .next-steps, .home-btn-wrap { display: none !important; }
+      body { background: white; }
+      .ticket-card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand"><div class="logo-icon"><i class="fa-solid fa-bus"></i></div>Bus<span>Tickets</span></div>
+  <div style="display:flex;gap:10px;">
+    <button class="btn btn-outline" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimer</button>
+    <button class="btn btn-primary" onclick="window.location.href='../index.html'"><i class="fa-solid fa-house"></i> Accueil</button>
+  </div>
+</nav>
+
+<div class="confirmation-wrap">
+  <div class="success-header">
+    <div class="success-icon">✓</div>
+    <h1 class="success-title">Réservation confirmée !</h1>
+    <p class="success-subtitle">Votre billet a été généré avec succès. Bon voyage ! 🎉</p>
+  </div>
+
+  <div class="ticket-card" id="ticket-card">
+    <div class="ticket-header">
+      <div class="ticket-brand"><div class="logo"><i class="fa-solid fa-bus"></i></div><div class="ticket-brand-name">Bus<span>Tickets</span></div></div>
+      <div class="ticket-ref"><div class="ticket-ref-label">Référence billet</div><div class="ticket-ref-num" id="t-ref">BK-XXXXXXXX</div></div>
+    </div>
+    <div class="ticket-route">
+      <div class="ticket-city"><div class="ticket-city-time" id="t-depart-time">--:--</div><div class="ticket-city-name" id="t-origin">—</div></div>
+      <div class="ticket-middle"><div class="ticket-duration" id="t-duration">—</div><div class="ticket-line"></div><div class="ticket-distance" id="t-distance">—</div></div>
+      <div class="ticket-city"><div class="ticket-city-time" id="t-arrivee-time">--:--</div><div class="ticket-city-name" id="t-destination">—</div></div>
+    </div>
+    <div class="ticket-details">
+      <div><div class="ticket-detail-label">Passager</div><div class="ticket-detail-value" id="t-passenger">—</div></div>
+      <div><div class="ticket-detail-label">CNI / Passeport</div><div class="ticket-detail-value" id="t-cni">—</div></div>
+      <div><div class="ticket-detail-label">Siège</div><div class="ticket-detail-value" id="t-seat">—</div></div>
+      <div><div class="ticket-detail-label">Date départ</div><div class="ticket-detail-value" id="t-date">—</div></div>
+      <div><div class="ticket-detail-label">Chauffeur</div><div class="ticket-detail-value" id="t-driver">—</div></div>
+      <div><div class="ticket-detail-label">Bus</div><div class="ticket-detail-value" id="t-bus">—</div></div>
+      <div><div class="ticket-detail-label">Classe</div><div class="ticket-detail-value" id="t-class">—</div></div>
+      <div><div class="ticket-detail-label">Montant payé</div><div class="ticket-detail-value" id="t-price" style="color:var(--primary);">—</div></div>
+    </div>
+    <div class="ticket-tear"><div class="tear-circle"></div><div class="tear-line"></div><div class="tear-circle"></div></div>
+    <div class="ticket-qr">
+      <div class="qr-box"><img id="qr-image" src="" alt="QR Code"/></div>
+      <div class="qr-info">
+        <h4>Scannez ce QR code à l'embarquement</h4>
+        <p>Présentez ce code au contrôleur avant de monter dans le bus. Ce code est unique et personnel.</p>
+        <div class="qr-status"><i class="fa-solid fa-circle-check"></i> Ticket valide</div>
+      </div>
+    </div>
+    <div class="ticket-actions">
+      <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-download"></i> Télécharger PDF</button>
+      <button class="btn btn-outline" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimer</button>
+      <button class="btn btn-outline" onclick="shareTicket()"><i class="fa-solid fa-share-nodes"></i> Partager</button>
+      <button class="btn" style="background:#25D366;color:white;" onclick="shareWhatsapp()"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="info-cards">
+    <div class="info-card"><div class="info-card-icon" style="background:#eff6ff;color:var(--primary);"><i class="fa-solid fa-clock"></i></div><div><h4>Arrivez à l'avance</h4><p>Présentez-vous au moins 30 minutes avant le départ pour valider votre billet.</p></div></div>
+    <div class="info-card"><div class="info-card-icon" style="background:#f0fdf4;color:var(--success);"><i class="fa-solid fa-id-card"></i></div><div><h4>Pièce d'identité</h4><p>Munissez-vous de votre CNI ou passeport correspondant au ticket.</p></div></div>
+    <div class="info-card"><div class="info-card-icon" style="background:#fff7ed;color:var(--secondary);"><i class="fa-solid fa-suitcase"></i></div><div><h4>Bagages autorisés</h4><p>1 bagage en soute (max 20kg) + 1 bagage à main inclus dans le prix.</p></div></div>
+    <div class="info-card"><div class="info-card-icon" style="background:#fef2f2;color:var(--error);"><i class="fa-solid fa-rotate-left"></i></div><div><h4>Politique d'annulation</h4><p>Remboursement possible jusqu'à 2h avant le départ. Frais de 10% applicables.</p></div></div>
+  </div>
+
+  <div class="next-steps">
+    <h3><i class="fa-solid fa-list-check" style="color:var(--primary);margin-right:8px;"></i>Que faire maintenant ?</h3>
+    <div class="next-step-item"><div class="next-step-num">1</div><div class="next-step-content"><h4>Sauvegardez votre ticket</h4><p>Téléchargez le PDF ou faites une capture d'écran du QR code.</p></div></div>
+    <div class="next-step-item"><div class="next-step-num">2</div><div class="next-step-content"><h4>Vérifiez votre email</h4><p>Un email de confirmation avec votre ticket a été envoyé.</p></div></div>
+    <div class="next-step-item"><div class="next-step-num">3</div><div class="next-step-content"><h4>Présentez-vous à la gare</h4><p>Rendez-vous à la gare de départ avec votre ticket et votre pièce d'identité.</p></div></div>
+    <div class="next-step-item"><div class="next-step-num">4</div><div class="next-step-content"><h4>Scannez votre QR code</h4><p>Le contrôleur scannera votre QR code pour valider votre embarquement.</p></div></div>
+  </div>
+
+  <div class="home-btn-wrap">
+    <button class="btn btn-primary btn-lg" onclick="window.location.href='../index.html'"><i class="fa-solid fa-house"></i> Retour à l'accueil</button>
+  </div>
+</div>
+
+<script>
+  const booking = JSON.parse(localStorage.getItem('last_booking') || '{}');
+
+  function classLabel(cls) {
+    const map = { standard: 'Standard', vip: '⭐ VIP', express: '🚀 Express' };
+    return map[cls] || cls || '—';
+  }
+
+  if (booking && booking.booking) {
+    const b = booking.booking;
+    const t = booking.ticket;
+    const snap = booking.tripSnapshot || {};
+
+    document.getElementById('t-ref').textContent = b.booking_ref || '—';
+    document.getElementById('t-passenger').textContent = t?.passenger_name || '—';
+    document.getElementById('t-cni').textContent = t?.passenger_id_number || '—';
+    document.getElementById('t-seat').textContent = snap.seat || '—';
+    document.getElementById('t-price').textContent = Number(b.total_amount).toLocaleString('fr-FR') + ' FCFA';
+    document.getElementById('t-driver').textContent = snap.driver_name || '—';
+    document.getElementById('t-bus').textContent = snap.plate_number || '—';
+    document.getElementById('t-class').textContent = classLabel(snap.class);
+    document.getElementById('t-origin').textContent = snap.origin || '—';
+    document.getElementById('t-destination').textContent = snap.destination || '—';
+    document.getElementById('t-distance').textContent = snap.distance_km ? Number(snap.distance_km) + ' km' : '—';
+
+    if (snap.departure_datetime) {
+      const dep = new Date(snap.departure_datetime);
+      document.getElementById('t-depart-time').textContent = dep.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('t-date').textContent = dep.toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'long',year:'numeric'});
+    }
+    if (snap.arrival_datetime) {
+      const arr = new Date(snap.arrival_datetime);
+      document.getElementById('t-arrivee-time').textContent = arr.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      if (snap.departure_datetime) {
+        const dep = new Date(snap.departure_datetime);
+        const durMin = Math.round((arr - dep) / 60000);
+        document.getElementById('t-duration').textContent = `${Math.floor(durMin/60)}h${(durMin%60).toString().padStart(2,'0')}`;
+      }
+    }
+
+    if (t?.qr_code) {
+      document.getElementById('qr-image').src = t.qr_code;
+    }
+  } else {
+    document.querySelector('.confirmation-wrap').innerHTML = `
+      <div style="text-align:center;padding:60px;">
+        <div style="font-size:3rem;margin-bottom:16px;">🎫</div>
+        <h2 style="margin-bottom:12px;">Aucune réservation récente trouvée</h2>
+        <p style="color:var(--gray);margin-bottom:24px;">Effectuez une réservation pour voir votre ticket ici.</p>
+        <button class="btn btn-primary" onclick="window.location.href='../index.html'">Retour à l'accueil</button>
+      </div>`;
+  }
+
+  function shareTicket() {
+    const ref = document.getElementById('t-ref').textContent;
+    if (navigator.share) {
+      navigator.share({ title: 'Mon ticket BusTickets', text: `Mon ticket de bus — Référence: ${ref}`, url: window.location.href });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Lien copié dans le presse-papier !');
+    }
+  }
+
+  function shareWhatsapp() {
+    const ref = document.getElementById('t-ref').textContent;
+    const origin = document.getElementById('t-origin').textContent;
+    const destination = document.getElementById('t-destination').textContent;
+    const msg = encodeURIComponent(`🚌 Mon ticket BusTickets\nRéférence: ${ref}\n${origin} → ${destination}`);
+    window.open(`https://wa.me/?text=${msg}`, '_blank');
+  }
+</script>
+</body>
+</html>

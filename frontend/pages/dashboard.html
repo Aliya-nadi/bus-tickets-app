@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — BusTickets Agence</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    body { display: flex; min-height: 100vh; background: #f1f5f9; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px;
+      background: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      z-index: 50;
+      transition: var(--transition);
+    }
+    .sidebar-brand {
+      padding: 24px 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-brand .logo {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+    }
+    .sidebar-brand h2 {
+      color: white;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .sidebar-brand h2 span { color: var(--secondary); }
+
+    .sidebar-section {
+      padding: 20px 16px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .sidebar-nav { padding: 0 12px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-bottom: 4px;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.4);
+    }
+    .nav-item .nav-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      background: rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .nav-item.active .nav-icon { background: rgba(255,255,255,0.2); }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--secondary);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+    }
+    .user-avatar {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .user-name { color: white; font-size: 0.88rem; font-weight: 600; }
+    .user-role { color: rgba(255,255,255,0.4); font-size: 0.75rem; }
+
+    /* MAIN */
+    .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+
+    /* TOPBAR */
+    .topbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-left h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+    .topbar-left p { font-size: 0.82rem; color: var(--gray); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-btn {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--gray);
+      transition: var(--transition);
+      position: relative;
+    }
+    .topbar-btn:hover { background: var(--bg); color: var(--primary); }
+    .notif-dot {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 8px; height: 8px;
+      background: var(--error);
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    /* CONTENT */
+    .content { padding: 32px; flex: 1; }
+
+    /* KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .kpi-card.blue::before { background: linear-gradient(to right, var(--primary), #60a5fa); }
+    .kpi-card.orange::before { background: linear-gradient(to right, var(--secondary), #fbbf24); }
+    .kpi-card.green::before { background: linear-gradient(to right, var(--success), #34d399); }
+    .kpi-card.purple::before { background: linear-gradient(to right, #7c3aed, #a78bfa); }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .kpi-header { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-label { font-size: 0.82rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .kpi-card.blue .kpi-icon { background: #eff6ff; color: var(--primary); }
+    .kpi-card.orange .kpi-icon { background: #fff7ed; color: var(--secondary); }
+    .kpi-card.green .kpi-icon { background: #f0fdf4; color: var(--success); }
+    .kpi-card.purple .kpi-icon { background: #faf5ff; color: #7c3aed; }
+    .kpi-value { font-size: 2rem; font-weight: 800; color: var(--dark); line-height: 1; }
+    .kpi-footer { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; }
+    .kpi-trend { font-weight: 600; }
+    .kpi-trend.up { color: var(--success); }
+    .kpi-trend.down { color: var(--error); }
+
+    /* CHARTS ROW */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .chart-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .chart-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chart-title { font-size: 1rem; font-weight: 700; color: var(--dark); }
+    .chart-subtitle { font-size: 0.8rem; color: var(--gray); margin-top: 2px; }
+    .chart-body { padding: 24px; }
+    .chart-filter {
+      display: flex;
+      gap: 4px;
+    }
+    .filter-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--gray);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* BOTTOM ROW */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+    }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 2px solid var(--border); }
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    td { padding: 14px 16px; font-size: 0.88rem; color: var(--dark); border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg); }
+    .td-route { font-weight: 600; }
+    .td-agency { color: var(--gray); font-size: 0.82rem; }
+
+    /* ACTIVITE RECENTE */
+    .activity-list { display: flex; flex-direction: column; gap: 0; }
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .activity-dot.green { background: #f0fdf4; color: var(--success); }
+    .activity-dot.blue { background: #eff6ff; color: var(--primary); }
+    .activity-dot.orange { background: #fff7ed; color: var(--secondary); }
+    .activity-dot.red { background: #fef2f2; color: var(--error); }
+    .activity-content { flex: 1; }
+    .activity-title { font-size: 0.88rem; font-weight: 600; color: var(--dark); margin-bottom: 2px; }
+    .activity-desc { font-size: 0.8rem; color: var(--gray); }
+    .activity-time { font-size: 0.75rem; color: var(--gray-light); white-space: nowrap; }
+
+    /* QUICK ACTIONS */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .qa-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: white;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    .qa-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .qa-btn .qa-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo"><i class="fa-solid fa-bus"></i></div>
+    <h2>Bus<span>Tickets</span></h2>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="sidebar-section">Principal</div>
+    <a class="nav-item active" href="dashboard.html">
+      <div class="nav-icon"><i class="fa-solid fa-chart-pie"></i></div>
+      Tableau de bord
+    </a>
+    <a class="nav-item" href="../index.html">
+      <div class="nav-icon"><i class="fa-solid fa-house"></i></div>Accueil
+    </a>
+    <a class="nav-item" href="voyages.html">
+      <div class="nav-icon"><i class="fa-solid fa-route"></i></div>
+      Voyages
+      <span class="nav-badge">12</span>
+    </a>
+    <a class="nav-item" href="#">
+      <div class="nav-icon"><i class="fa-solid fa-ticket"></i></div>
+      Tickets
+    </a>
+    <a class="nav-item" href="#">
+      <div class="nav-icon"><i class="fa-solid fa-bus"></i></div>
+      Flotte de bus
+    </a>
+    <a class="nav-item" href="#">
+      <div class="nav-icon"><i class="fa-solid fa-qrcode"></i></div>
+      Embarquement
+    </a>
+
+    <div class="sidebar-section">Rapports</div>
+    <a class="nav-item" href="#">
+      <div class="nav-icon"><i class="fa-solid fa-chart-line"></i></div>
+      Statistiques
+    </a>
+    <a class="nav-item" href="#">
+      <div class="nav-icon"><i class="fa-solid fa-file-export"></i></div>
+      Exports
+    </a>
+
+    <div class="sidebar-section">Paramètres</div>
+    <a class="nav-item" href="#">
+      <div class="nav-icon"><i class="fa-solid fa-gear"></i></div>
+      Paramètres
+    </a>
+    <a class="nav-item" href="#" onclick="logout()">
+      <div class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+      Déconnexion
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div>
+        <div class="user-name" id="user-name">Chargement...</div>
+        <div class="user-role">Manager Agence</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Tableau de bord</h1>
+      <p id="today-date"></p>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+      <button class="topbar-btn">
+        <i class="fa-solid fa-bell"></i>
+        <span class="notif-dot"></span>
+      </button>
+      <button class="btn btn-primary" onclick="window.location.href='voyages.html'">
+        <i class="fa-solid fa-plus"></i> Nouveau voyage
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-header">
+          <span class="kpi-label">Ventes aujourd'hui</span>
+          <div class="kpi-icon"><i class="fa-solid fa-ticket"></i></div>
+        </div>
+        <div class="kpi-value" id="kpi-ventes">--</div>
+        <div class="kpi-footer">
+          <span class="kpi-trend up"><i class="fa-solid fa-arrow-trend-up"></i> +12%</span>
+          <span style="color:var(--gray);">vs hier</span>
+        </div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-header">
+          <span class="kpi-label">Revenus du jour</span>
+          <div class="kpi-icon"><i class="fa-solid fa-coins"></i></div>
+        </div>
+        <div class="kpi-value" id="kpi-revenus">--</div>
+        <div class="kpi-footer">
+          <span class="kpi-trend up"><i class="fa-solid fa-arrow-trend-up"></i> +8%</span>
+          <span style="color:var(--gray);">vs hier</span>
+        </div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-header">
+          <span class="kpi-label">Voyages actifs</span>
+          <div class="kpi-icon"><i class="fa-solid fa-bus"></i></div>
+        </div>
+        <div class="kpi-value" id="kpi-voyages">--</div>
+        <div class="kpi-footer">
+          <span class="kpi-trend up"><i class="fa-solid fa-circle-check"></i></span>
+          <span style="color:var(--gray);">En cours aujourd'hui</span>
+        </div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-header">
+          <span class="kpi-label">Taux de remplissage</span>
+          <div class="kpi-icon"><i class="fa-solid fa-chart-pie"></i></div>
+        </div>
+        <div class="kpi-value" id="kpi-taux">--</div>
+        <div class="kpi-footer">
+          <span class="kpi-trend down"><i class="fa-solid fa-arrow-trend-down"></i> -3%</span>
+          <span style="color:var(--gray);">vs semaine dernière</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS RAPIDES -->
+    <div class="quick-actions">
+      <button class="qa-btn" onclick="window.location.href='voyages.html'">
+        <div class="qa-icon" style="background:#eff6ff;color:var(--primary);">
+          <i class="fa-solid fa-plus"></i>
+        </div>
+        Créer un voyage
+      </button>
+      <button class="qa-btn">
+        <div class="qa-icon" style="background:#fff7ed;color:var(--secondary);">
+          <i class="fa-solid fa-qrcode"></i>
+        </div>
+        Scanner un ticket
+      </button>
+      <button class="qa-btn">
+        <div class="qa-icon" style="background:#f0fdf4;color:var(--success);">
+          <i class="fa-solid fa-file-export"></i>
+        </div>
+        Exporter rapport
+      </button>
+      <button class="qa-btn">
+        <div class="qa-icon" style="background:#faf5ff;color:#7c3aed;">
+          <i class="fa-solid fa-bus"></i>
+        </div>
+        Ajouter un bus
+      </button>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Évolution des ventes</div>
+            <div class="chart-subtitle">Tickets vendus par jour cette semaine</div>
+          </div>
+          <div class="chart-filter">
+            <button class="filter-btn active">7j</button>
+            <button class="filter-btn">30j</button>
+            <button class="filter-btn">90j</button>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas id="salesChart" height="100"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Répartition</div>
+            <div class="chart-subtitle">Par classe de bus</div>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas id="classChart" height="180"></canvas>
+          <div style="display:flex;gap:16px;justify-content:center;margin-top:16px;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:600;color:var(--gray);">
+              <span style="width:12px;height:12px;border-radius:3px;background:var(--primary);display:inline-block;"></span> VIP
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:600;color:var(--gray);">
+              <span style="width:12px;height:12px;border-radius:3px;background:var(--secondary);display:inline-block;"></span> Standard
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM -->
+    <div class="bottom-row">
+
+      <!-- VOYAGES RECENTS -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Voyages récents</div>
+            <div class="chart-subtitle">Derniers voyages planifiés</div>
+          </div>
+          <button class="btn btn-outline" style="padding:7px 14px;font-size:0.82rem;">
+            Voir tout
+          </button>
+        </div>
+        <div class="chart-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Trajet</th>
+                  <th>Départ</th>
+                  <th>Places</th>
+                  <th>Prix</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="trips-table">
+                <tr><td colspan="5" style="text-align:center;color:var(--gray);padding:30px;">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Chargement...
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVITE RECENTE -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Activité récente</div>
+            <div class="chart-subtitle">Dernières actions</div>
+          </div>
+        </div>
+        <div class="chart-body">
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-dot green"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">Ticket #BK-A12F validé</div>
+                <div class="activity-desc">Passager embarqué — Yaoundé → Douala</div>
+              </div>
+              <div class="activity-time">Il y a 5 min</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot blue"><i class="fa-solid fa-ticket"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">Nouvelle réservation</div>
+                <div class="activity-desc">Jean Dupont — Douala → Bafoussam</div>
+              </div>
+              <div class="activity-time">Il y a 18 min</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot orange"><i class="fa-solid fa-bus"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">Voyage LT-2024 créé</div>
+                <div class="activity-desc">Bus VIP — 14h00 Yaoundé → Douala</div>
+              </div>
+              <div class="activity-time">Il y a 1h</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot red"><i class="fa-solid fa-xmark"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">Ticket annulé</div>
+                <div class="activity-desc">Marie Claire — Remboursement initié</div>
+              </div>
+              <div class="activity-time">Il y a 2h</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot green"><i class="fa-solid fa-money-bill"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">Paiement reçu</div>
+                <div class="activity-desc">25 000 FCFA via Mobile Money</div>
+              </div>
+              <div class="activity-time">Il y a 3h</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+  const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+  // Redirect si non connecté
+  if (!token) window.location.href = 'login.html';
+
+  // Afficher infos utilisateur
+  if (user.full_name) {
+    document.getElementById('user-name').textContent = user.full_name;
+    document.getElementById('user-avatar').textContent = user.full_name.charAt(0).toUpperCase();
+  }
+
+  // Date du jour
+  const now = new Date();
+  document.getElementById('today-date').textContent =
+    now.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  // KPI simulés (à remplacer par vraies données API)
+  setTimeout(() => {
+    document.getElementById('kpi-ventes').textContent = '47';
+    document.getElementById('kpi-revenus').textContent = '182K';
+    document.getElementById('kpi-voyages').textContent = '8';
+    document.getElementById('kpi-taux').textContent = '78%';
+  }, 600);
+
+  // Charger voyages
+  async function loadTrips() {
+    try {
+      const res = await fetch(`${API}/trips`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const trips = await res.json();
+      const tbody = document.getElementById('trips-table');
+      if (!trips.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--gray);padding:30px;">Aucun voyage trouvé</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = trips.slice(0, 6).map(t => `
+        <tr>
+          <td>
+            <div class="td-route">${t.origin} → ${t.destination}</div>
+            <div class="td-agency">${t.plate_number}</div>
+          </td>
+          <td>${new Date(t.departure_datetime).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
+          <td><span style="font-weight:600;color:var(--success);">Dispo</span></td>
+          <td style="font-weight:700;color:var(--primary);">${Number(t.base_price).toLocaleString()} F</td>
+          <td><span class="badge badge-${t.status === 'scheduled' ? 'info' : t.status === 'completed' ? 'success' : 'warning'}">
+            ${t.status === 'scheduled' ? 'Planifié' : t.status === 'completed' ? 'Terminé' : t.status}
+          </span></td>
+        </tr>`).join('');
+    } catch (e) {
+      document.getElementById('trips-table').innerHTML =
+        `<tr><td colspan="5" style="text-align:center;color:var(--error);padding:20px;">Erreur de chargement</td></tr>`;
+    }
+  }
+  loadTrips();
+
+  // Graphique ventes
+  const salesCtx = document.getElementById('salesChart').getContext('2d');
+  new Chart(salesCtx, {
+    type: 'line',
+    data: {
+      labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+      datasets: [{
+        label: 'Tickets vendus',
+        data: [32, 45, 38, 52, 61, 78, 47],
+        borderColor: '#2563eb',
+        backgroundColor: 'rgba(37,99,235,0.08)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#2563eb',
+        pointRadius: 5,
+        pointHoverRadius: 7,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Graphique répartition
+  const classCtx = document.getElementById('classChart').getContext('2d');
+  new Chart(classCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['VIP', 'Standard'],
+      datasets: [{
+        data: [35, 65],
+        backgroundColor: ['#2563eb', '#f97316'],
+        borderWidth: 0,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '70%',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = 'login.html';
+  }
+</script>
+</body>
+</html>

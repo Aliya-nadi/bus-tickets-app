@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inscription — BusTickets</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1d4ed8 100%);
+    }
+    .auth-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      color: white;
+    }
+    .auth-left .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 50px;
+    }
+    .auth-left .brand .logo-icon {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .auth-left .brand h1 { font-size: 1.6rem; font-weight: 800; }
+    .auth-left .brand h1 span { color: #f97316; }
+    .steps { display: flex; flex-direction: column; gap: 20px; }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      background: rgba(249,115,22,0.2);
+      border: 2px solid rgba(249,115,22,0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #f97316;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .step-content h4 { font-weight: 700; margin-bottom: 4px; font-size: 1rem; }
+    .step-content p { opacity: 0.7; font-size: 0.88rem; line-height: 1.5; }
+    .auth-illustration {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    .auth-illustration .big-icon { font-size: 6rem; margin-bottom: 20px; }
+    .auth-illustration h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+    .auth-illustration p { opacity: 0.75; font-size: 0.95rem; max-width: 360px; margin: 0 auto; }
+
+    .auth-right {
+      width: 520px;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 52px;
+      box-shadow: -20px 0 60px rgba(0,0,0,0.2);
+      overflow-y: auto;
+    }
+    .auth-form-wrap { width: 100%; }
+    .auth-form-wrap .top-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff7ed;
+      color: var(--secondary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .auth-form-wrap h2 { font-size: 1.8rem; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+    .auth-form-wrap .subtitle { font-size: 0.92rem; color: var(--gray); margin-bottom: 32px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .role-select {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .role-option {
+      position: relative;
+    }
+    .role-option input { position: absolute; opacity: 0; }
+    .role-option label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray);
+      text-align: center;
+    }
+    .role-option label i { font-size: 1.4rem; }
+    .role-option input:checked + label {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .role-option label:hover { border-color: var(--primary); }
+    .login-link {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+    .login-link a { color: var(--primary); font-weight: 700; }
+    .login-link a:hover { text-decoration: underline; }
+    .password-strength {
+      margin-top: 8px;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .password-strength-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: var(--transition);
+      width: 0%;
+    }
+    .strength-text { font-size: 0.78rem; margin-top: 4px; font-weight: 500; }
+    @media (max-width: 960px) {
+      .auth-left { display: none; }
+      .auth-right { width: 100%; padding: 40px 24px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- GAUCHE -->
+  <div class="auth-left">
+    <div class="brand">
+      <div class="logo-icon"><i class="fa-solid fa-bus"></i></div>
+      <h1>Bus<span>Tickets</span></h1>
+    </div>
+    <div class="auth-illustration">
+      <div class="big-icon">🎫</div>
+      <h2>Créez votre compte gratuit</h2>
+      <p>Rejoignez des milliers de voyageurs et gérez vos billets facilement.</p>
+    </div>
+    <div class="steps">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Créez votre compte</h4>
+          <p>Remplissez le formulaire en quelques secondes</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Recherchez votre trajet</h4>
+          <p>Trouvez le voyage qui vous convient parmi toutes les agences</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Réservez et payez</h4>
+          <p>Choisissez votre siège et payez en toute sécurité</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Recevez votre ticket</h4>
+          <p>Ticket PDF avec QR code envoyé instantanément</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DROITE -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <div class="top-label">
+        <i class="fa-solid fa-user-plus"></i> Inscription gratuite
+      </div>
+      <h2>Créer un compte ✨</h2>
+      <p class="subtitle">Rejoignez BusTickets et voyagez sereinement</p>
+
+      <div id="alert-box"></div>
+
+      <form id="register-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-user icon"></i>
+              <input type="text" id="prenom" class="form-control" placeholder="Jean" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-user icon"></i>
+              <input type="text" id="nom" class="form-control" placeholder="Dupont" required/>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Adresse email</label>
+          <div class="input-icon">
+            <i class="fa-solid fa-envelope icon"></i>
+            <input type="email" id="email" class="form-control" placeholder="exemple@email.com" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Numéro de téléphone</label>
+          <div class="input-icon">
+            <i class="fa-solid fa-phone icon"></i>
+            <input type="tel" id="phone" class="form-control" placeholder="+237 6XX XXX XXX" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <div class="input-icon" style="position:relative;">
+            <i class="fa-solid fa-lock icon"></i>
+            <input type="password" id="password" class="form-control"
+                   placeholder="Min. 8 caractères" required oninput="checkStrength(this.value)"/>
+            <button type="button" class="show-pass" onclick="togglePass('password','eye1')">
+              <i class="fa-solid fa-eye" id="eye1"></i>
+            </button>
+          </div>
+          <div class="password-strength">
+            <div class="password-strength-bar" id="strength-bar"></div>
+          </div>
+          <div class="strength-text" id="strength-text"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirmer le mot de passe</label>
+          <div class="input-icon" style="position:relative;">
+            <i class="fa-solid fa-lock icon"></i>
+            <input type="password" id="confirm" class="form-control"
+                   placeholder="Répétez le mot de passe" required/>
+            <button type="button" class="show-pass" onclick="togglePass('confirm','eye2')">
+              <i class="fa-solid fa-eye" id="eye2"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Vous êtes</label>
+          <div class="role-select">
+            <div class="role-option">
+              <input type="radio" name="role" id="role-traveler" value="traveler" checked/>
+              <label for="role-traveler">
+                <i class="fa-solid fa-user" style="color:#2563eb;"></i>
+                Voyageur
+              </label>
+            </div>
+            <div class="role-option">
+              <input type="radio" name="role" id="role-agency" value="agency_manager"/>
+              <label for="role-agency">
+                <i class="fa-solid fa-building" style="color:#f97316;"></i>
+                Agence
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;">
+          <input type="checkbox" id="terms" style="width:16px;height:16px;margin-top:3px;accent-color:var(--primary);" required/>
+          <label for="terms" style="font-size:0.875rem;color:var(--gray);cursor:pointer;line-height:1.5;">
+            J'accepte les <a href="#" style="color:var(--primary);font-weight:600;">conditions d'utilisation</a>
+            et la <a href="#" style="color:var(--primary);font-weight:600;">politique de confidentialité</a>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-secondary btn-lg btn-full" id="submit-btn">
+          <i class="fa-solid fa-user-plus"></i>
+          Créer mon compte
+        </button>
+      </form>
+
+      <div class="login-link">
+        Déjà un compte ?
+        <a href="login.html">Se connecter</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+
+    function togglePass(id, iconId) {
+      const input = document.getElementById(id);
+      const icon = document.getElementById(iconId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    function checkStrength(val) {
+      const bar = document.getElementById('strength-bar');
+      const text = document.getElementById('strength-text');
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const levels = [
+        { w: '0%', color: '', label: '' },
+        { w: '25%', color: '#ef4444', label: '⚠️ Très faible' },
+        { w: '50%', color: '#f59e0b', label: '🔶 Faible' },
+        { w: '75%', color: '#3b82f6', label: '✅ Moyen' },
+        { w: '100%', color: '#10b981', label: '💪 Fort' },
+      ];
+      bar.style.width = levels[score].w;
+      bar.style.background = levels[score].color;
+      text.textContent = levels[score].label;
+      text.style.color = levels[score].color;
+    }
+
+    function showAlert(message, type = 'error') {
+      const box = document.getElementById('alert-box');
+      const icons = { error: 'circle-xmark', success: 'circle-check', warning: 'triangle-exclamation' };
+      box.innerHTML = `
+        <div class="alert alert-${type}">
+          <i class="fa-solid fa-${icons[type]}"></i> ${message}
+        </div>`;
+      setTimeout(() => box.innerHTML = '', 4000);
+    }
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+
+      const prenom = document.getElementById('prenom').value.trim();
+      const nom = document.getElementById('nom').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+      const role = document.querySelector('input[name="role"]:checked').value;
+
+      if (password !== confirm) {
+        showAlert('Les mots de passe ne correspondent pas !', 'warning');
+        return;
+      }
+      if (password.length < 8) {
+        showAlert('Le mot de passe doit contenir au moins 8 caractères.', 'warning');
+        return;
+      }
+
+      btn.innerHTML = '<span class="loader"></span> Création du compte...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name: `${prenom} ${nom}`,
+            email, phone, password, role
+          })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showAlert('Compte créé avec succès ! Redirection...', 'success');
+          setTimeout(() => window.location.href = 'login.html', 1500);
+        } else {
+          showAlert(data.message || 'Erreur lors de la création du compte');
+        }
+      } catch (err) {
+        showAlert('Impossible de joindre le serveur.');
+      } finally {
+        btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Créer mon compte';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

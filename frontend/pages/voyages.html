@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Voyages — BusTickets Agence</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { display: flex; min-height: 100vh; background: #f1f5f9; }
+    .sidebar { width: 260px; background: var(--dark); min-height: 100vh; display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; }
+    .sidebar-brand { padding: 24px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+    .sidebar-brand .logo { width: 42px; height: 42px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: white; }
+    .sidebar-brand h2 { color: white; font-size: 1.2rem; font-weight: 800; }
+    .sidebar-brand h2 span { color: var(--secondary); }
+    .sidebar-section { padding: 20px 16px 8px; font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; }
+    .sidebar-nav { padding: 0 12px; flex: 1; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; color: rgba(255,255,255,0.6); font-size: 0.92rem; font-weight: 500; cursor: pointer; transition: var(--transition); margin-bottom: 4px; text-decoration: none; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+    .nav-item.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 4px 14px rgba(37,99,235,0.4); }
+    .nav-item .nav-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+    .nav-item.active .nav-icon { background: rgba(255,255,255,0.2); }
+    .nav-badge { margin-left: auto; background: var(--secondary); color: white; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+    .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .user-info { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.06); }
+    .user-avatar { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--secondary), var(--secondary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.95rem; flex-shrink: 0; }
+    .user-name { color: white; font-size: 0.88rem; font-weight: 600; }
+    .user-role { color: rgba(255,255,255,0.4); font-size: 0.75rem; }
+    .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+    .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 32px; height: 68px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm); }
+    .topbar-left h1 { font-size: 1.25rem; font-weight: 800; color: var(--dark); }
+    .topbar-left p { font-size: 0.82rem; color: var(--gray); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .content { padding: 32px; flex: 1; }
+
+    /* STATS */
+    .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: white; border-radius: var(--radius); padding: 20px; border: 1px solid var(--border); display: flex; align-items: center; gap: 16px; transition: var(--transition); }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .stat-info .num { font-size: 1.6rem; font-weight: 800; color: var(--dark); }
+    .stat-info .lbl { font-size: 0.8rem; color: var(--gray); font-weight: 500; }
+
+    /* CALENDAR */
+    .calendar-card { background: white; border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+    .calendar-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .calendar-title { font-size: 1rem; font-weight: 700; color: var(--dark); }
+    .calendar-nav { display: flex; align-items: center; gap: 12px; }
+    .cal-nav-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--gray); transition: var(--transition); }
+    .cal-nav-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    .cal-month { font-size: 0.95rem; font-weight: 700; color: var(--dark); min-width: 140px; text-align: center; }
+    .calendar-body { padding: 20px 24px; }
+    .cal-days-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+    .cal-day-name { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--gray); padding: 8px 0; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-day {
+      aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition); position: relative; border: 2px solid transparent;
+      color: var(--dark);
+    }
+    .cal-day:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .cal-day.today { background: var(--primary); color: white; border-color: var(--primary); }
+    .cal-day.selected { background: var(--secondary); color: white; border-color: var(--secondary); }
+    .cal-day.has-trips::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--success); }
+    .cal-day.today.has-trips::after { background: white; }
+    .cal-day.other-month { color: var(--gray-light); }
+    .cal-day.other-month:hover { background: var(--bg); border-color: var(--border); color: var(--gray); }
+    .cal-day.past { opacity: 0.4; cursor: not-allowed; }
+    .cal-day.past:hover { background: transparent; border-color: transparent; color: var(--dark); }
+
+    /* PLANNING DATE HEADER */
+    .planning-date-header {
+      background: linear-gradient(135deg, var(--dark), var(--dark-2));
+      border-radius: var(--radius); padding: 16px 24px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between; color: white;
+    }
+    .planning-date-label { font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; }
+    .planning-date-value { font-size: 1.1rem; font-weight: 800; margin-top: 2px; }
+    .planning-trip-count { background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; }
+
+    /* FILTERS */
+    .filters-bar { background: white; border-radius: var(--radius-lg); padding: 16px 20px; border: 1px solid var(--border); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .filter-search { flex: 1; min-width: 200px; position: relative; }
+    .filter-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray-light); }
+    .filter-search input { width: 100%; padding: 10px 10px 10px 40px; border: 2px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none; transition: var(--transition); font-family: inherit; }
+    .filter-search input:focus { border-color: var(--primary); }
+    .filter-select { padding: 10px 16px; border: 2px solid var(--border); border-radius: 10px; font-size: 0.88rem; color: var(--dark); outline: none; font-family: inherit; cursor: pointer; background: white; transition: var(--transition); }
+    .filter-select:focus { border-color: var(--primary); }
+
+    /* TABLE */
+    .table-card { background: white; border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; }
+    .table-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .table-title { font-size: 1rem; font-weight: 700; color: var(--dark); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--bg); }
+    th { padding: 14px 20px; text-align: left; font-size: 0.78rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--border); }
+    td { padding: 14px 20px; font-size: 0.88rem; color: var(--dark); border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbff; }
+    .route-cell { display: flex; align-items: center; gap: 12px; }
+    .route-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1rem; flex-shrink: 0; }
+    .route-name { font-weight: 700; color: var(--dark); }
+    .route-plate { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+    .action-btns { display: flex; align-items: center; gap: 8px; }
+    .action-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); color: var(--gray); font-size: 0.82rem; }
+    .action-btn:hover.duplicate { background: #f0fdf4; color: var(--success); border-color: var(--success); }
+    .action-btn:hover.edit { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+    .action-btn:hover.cancel { background: #fee2e2; color: var(--error); border-color: var(--error); }
+    .class-tag { padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+    .class-standard { background: #dbeafe; color: #1e40af; }
+    .class-vip { background: #fef3c7; color: #92400e; }
+    .class-express { background: #fce7f3; color: #9d174d; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: white; border-radius: var(--radius-lg); width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.25); animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { padding: 24px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: white; z-index: 1; }
+    .modal-title { font-size: 1.1rem; font-weight: 800; color: var(--dark); }
+    .modal-close { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--gray); transition: var(--transition); }
+    .modal-close:hover { background: #fee2e2; color: var(--error); }
+    .modal-body { padding: 28px; }
+    .modal-footer { padding: 20px 28px; border-top: 1px solid var(--border); display: flex; gap: 12px; justify-content: flex-end; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    /* ROUTE SELECT */
+    .route-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .route-option { border: 2px solid var(--border); border-radius: var(--radius); padding: 12px; cursor: pointer; transition: var(--transition); }
+    .route-option:hover { border-color: var(--primary); background: var(--primary-light); }
+    .route-option.selected { border-color: var(--primary); background: var(--primary-light); }
+    .route-option-cities { font-weight: 700; font-size: 0.88rem; color: var(--dark); }
+    .route-option-info { font-size: 0.75rem; color: var(--gray); margin-top: 2px; }
+
+    /* PAGINATION */
+    .pagination { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-top: 1px solid var(--border); }
+    .pagination-info { font-size: 0.85rem; color: var(--gray); }
+    .pagination-btns { display: flex; gap: 6px; }
+    .page-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--gray); transition: var(--transition); }
+    .page-btn:hover, .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .empty-state { text-align: center; padding: 60px 40px; color: var(--gray); }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo"><i class="fa-solid fa-bus"></i></div>
+    <h2>Bus<span>Tickets</span></h2>
+  </div>
+  <div class="sidebar-nav">
+    <div class="sidebar-section">Principal</div>
+    <a class="nav-item" href="dashboard.html"><div class="nav-icon"><i class="fa-solid fa-chart-pie"></i></div>Tableau de bord</a>
+    <a class="nav-item active" href="voyages.html"><div class="nav-icon"><i class="fa-solid fa-route"></i></div>Voyages<span class="nav-badge" id="trip-count">0</span></a>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-ticket"></i></div>Tickets</a>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-bus"></i></div>Flotte de bus</a>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-qrcode"></i></div>Embarquement</a>
+    <div class="sidebar-section">Rapports</div>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-chart-line"></i></div>Statistiques</a>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-file-export"></i></div>Exports</a>
+    <div class="sidebar-section">Paramètres</div>
+    <a class="nav-item" href="#"><div class="nav-icon"><i class="fa-solid fa-gear"></i></div>Paramètres</a>
+    <a class="nav-item" href="#" onclick="logout()"><div class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></div>Déconnexion</a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div><div class="user-name" id="user-name">Chargement...</div><div class="user-role">Manager Agence</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Planning des voyages</h1>
+      <p>Gérez et planifiez tous vos trajets</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline" onclick="loadTrips()"><i class="fa-solid fa-rotate"></i> Actualiser</button>
+      <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Nouveau voyage</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#eff6ff;color:var(--primary);"><i class="fa-solid fa-route"></i></div>
+        <div class="stat-info"><div class="num" id="s-total">0</div><div class="lbl">Total voyages</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f0fdf4;color:var(--success);"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-info"><div class="num" id="s-today">0</div><div class="lbl">Aujourd'hui</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fff7ed;color:var(--secondary);"><i class="fa-solid fa-calendar-days"></i></div>
+        <div class="stat-info"><div class="num" id="s-week">0</div><div class="lbl">Cette semaine</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#faf5ff;color:#7c3aed;"><i class="fa-solid fa-ban"></i></div>
+        <div class="stat-info"><div class="num" id="s-cancelled">0</div><div class="lbl">Annulés</div></div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <div class="calendar-title"><i class="fa-solid fa-calendar" style="color:var(--primary);margin-right:8px;"></i>Calendrier des voyages</div>
+        <div class="calendar-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="cal-month" id="cal-month-label">Juillet 2026</div>
+          <button class="cal-nav-btn" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="calendar-body">
+        <div class="cal-days-header">
+          <div class="cal-day-name">Lun</div>
+          <div class="cal-day-name">Mar</div>
+          <div class="cal-day-name">Mer</div>
+          <div class="cal-day-name">Jeu</div>
+          <div class="cal-day-name">Ven</div>
+          <div class="cal-day-name">Sam</div>
+          <div class="cal-day-name">Dim</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+    </div>
+
+    <!-- PLANNING DATE HEADER -->
+    <div class="planning-date-header">
+      <div>
+        <div class="planning-date-label">Voyages planifiés pour</div>
+        <div class="planning-date-value" id="planning-date-label">Aujourd'hui</div>
+      </div>
+      <div class="planning-trip-count" id="planning-trip-count">0 voyage(s)</div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters-bar">
+      <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-input" placeholder="Rechercher trajet, chauffeur..." oninput="filterTrips()"/>
+      </div>
+      <select class="filter-select" id="class-filter" onchange="filterTrips()">
+        <option value="">Toutes les classes</option>
+        <option value="standard">Standard</option>
+        <option value="vip">VIP</option>
+        <option value="express">Express</option>
+      </select>
+      <select class="filter-select" id="status-filter" onchange="filterTrips()">
+        <option value="">Tous les statuts</option>
+        <option value="scheduled">Planifié</option>
+        <option value="ongoing">En cours</option>
+        <option value="completed">Terminé</option>
+        <option value="cancelled">Annulé</option>
+      </select>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">Liste des voyages</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" style="padding:8px 14px;font-size:0.82rem;" onclick="duplicateAllToNextDay()">
+            <i class="fa-solid fa-copy"></i> Dupliquer tout au lendemain
+          </button>
+          <button class="btn btn-outline" style="padding:8px 14px;font-size:0.82rem;">
+            <i class="fa-solid fa-file-export"></i> Exporter
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Trajet</th>
+              <th>Départ</th>
+              <th>Arrivée</th>
+              <th>Chauffeur</th>
+              <th>Classe</th>
+              <th>Prix</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="trips-body">
+            <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">⏳</div><h3>Chargement...</h3></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <div class="pagination-info" id="pagination-info">0 voyage(s)</div>
+        <div class="pagination-btns">
+          <button class="page-btn"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL NOUVEAU VOYAGE -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"><i class="fa-solid fa-plus" style="color:var(--primary);margin-right:8px;"></i>Nouveau voyage</div>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-alert"></div>
+
+      <!-- STEP 1: ROUTE -->
+      <div style="margin-bottom:20px;">
+        <label class="form-label">Ligne de trajet *</label>
+        <div class="route-select-grid" id="route-select-grid">
+          <div style="text-align:center;padding:20px;color:var(--gray);grid-column:span 2;">
+            <i class="fa-solid fa-spinner fa-spin"></i> Chargement des lignes...
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Bus *</label>
+          <select class="form-control" id="f-bus">
+            <option value="">Choisir un bus...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Chauffeur *</label>
+          <select class="form-control" id="f-driver">
+            <option value="">Choisir un chauffeur...</option>
+            <option value="Jean Martin">Jean Martin</option>
+            <option value="ALI YAOUBA">ALI YAOUBA</option>
+            <option value="NASSER KALIF">NASSER KALIF</option>
+            <option value="IBRAHIM MOUSSA">IBRAHIM MOUSSA</option>
+            <option value="HAMIDOU BELLO">HAMIDOU BELLO</option>
+            <option value="OUMAROU SANI">OUMAROU SANI</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Date & heure de départ *</label>
+          <input type="datetime-local" id="f-departure" class="form-control"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date & heure d'arrivée</label>
+          <input type="datetime-local" id="f-arrival" class="form-control"/>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Classe *</label>
+          <select class="form-control" id="f-class" onchange="updatePriceSuggestion()">
+            <option value="standard">🚌 Standard</option>
+            <option value="vip">⭐ VIP</option>
+            <option value="express">🚀 Express</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prix (FCFA) *</label>
+          <input type="number" id="f-price" class="form-control" placeholder="Ex: 5000"/>
+        </div>
+      </div>
+
+      <div style="background:var(--primary-light);border-radius:var(--radius);padding:12px 16px;font-size:0.82rem;color:var(--primary);display:flex;gap:10px;align-items:center;">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div>Prix suggérés : Standard → 5 000-10 000 FCFA | VIP → 10 000-15 000 FCFA | Express → 12 000-20 000 FCFA</div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveVoyage()" id="save-btn">
+        <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+  const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  let allTrips = [];
+  let filteredTrips = [];
+  let selectedDate = new Date();
+  let selectedRoute = null;
+  let calYear, calMonth;
+  let tripDates = {};
+
+  if (!token) window.location.href = 'login.html';
+  if (user.full_name) {
+    document.getElementById('user-name').textContent = user.full_name;
+    document.getElementById('user-avatar').textContent = user.full_name.charAt(0).toUpperCase();
+  }
+
+  // Init calendar
+  const today = new Date();
+  calYear = today.getFullYear();
+  calMonth = today.getMonth();
+  selectedDate = new Date(today);
+
+  function formatDate(d) {
+    return d.toISOString().split('T')[0];
+  }
+
+  function classTag(cls) {
+    const map = { standard: ['Standard','class-standard'], vip: ['⭐ VIP','class-vip'], express: ['🚀 Express','class-express'] };
+    const [label, css] = map[cls] || map.standard;
+    return `<span class="class-tag ${css}">${label}</span>`;
+  }
+
+  function statusBadge(status) {
+    const map = {
+      scheduled: ['badge-info','Planifié'],
+      ongoing:   ['badge-warning','En cours'],
+      completed: ['badge-success','Terminé'],
+      cancelled: ['badge-error','Annulé'],
+    };
+    const [css, label] = map[status] || map.scheduled;
+    return `<span class="badge ${css}">${label}</span>`;
+  }
+
+  // CALENDAR
+  function renderCalendar() {
+    const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    document.getElementById('cal-month-label').textContent = `${months[calMonth]} ${calYear}`;
+
+    const firstDay = new Date(calYear, calMonth, 1);
+    const lastDay = new Date(calYear, calMonth + 1, 0);
+    let startDay = firstDay.getDay();
+    if (startDay === 0) startDay = 7;
+
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = '';
+
+    // Jours du mois précédent
+    for (let i = 1; i < startDay; i++) {
+      const prevDate = new Date(calYear, calMonth, 1 - (startDay - 1 - i + 1));
+      const d = document.createElement('div');
+      d.className = 'cal-day other-month past';
+      d.textContent = prevDate.getDate();
+      grid.appendChild(d);
+    }
+
+    // Jours du mois courant
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = new Date(calYear, calMonth, day);
+      const dateStr = formatDate(date);
+      const d = document.createElement('div');
+      d.className = 'cal-day';
+      d.textContent = day;
+
+      if (formatDate(date) === formatDate(today)) d.classList.add('today');
+      if (formatDate(date) === formatDate(selectedDate)) d.classList.add('selected');
+      if (date < today && formatDate(date) !== formatDate(today)) d.classList.add('past');
+      if (tripDates[dateStr]) d.classList.add('has-trips');
+
+      if (!d.classList.contains('past') || formatDate(date) === formatDate(today)) {
+        d.onclick = () => selectCalendarDate(date);
+      }
+      grid.appendChild(d);
+    }
+  }
+
+  function selectCalendarDate(date) {
+    selectedDate = date;
+    renderCalendar();
+    updatePlanningHeader();
+    filterTrips();
+  }
+
+  function changeMonth(dir) {
+    calMonth += dir;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  }
+
+  function updatePlanningHeader() {
+    const isToday = formatDate(selectedDate) === formatDate(today);
+    const label = isToday ? "Aujourd'hui — " + selectedDate.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})
+      : selectedDate.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    document.getElementById('planning-date-label').textContent = label;
+  }
+
+  async function loadTrips() {
+    try {
+      const res = await fetch(`${API}/trips`, { headers: { 'Authorization': `Bearer ${token}` } });
+      allTrips = await res.json();
+
+      // Construire la map des dates avec voyages
+      tripDates = {};
+      allTrips.forEach(t => {
+        const d = formatDate(new Date(t.departure_datetime));
+        tripDates[d] = (tripDates[d] || 0) + 1;
+      });
+
+      updateStats();
+      renderCalendar();
+      filterTrips();
+      document.getElementById('trip-count').textContent = allTrips.length;
+    } catch(e) {
+      document.getElementById('trips-body').innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">⚠️</div><h3>Erreur de chargement</h3></div></td></tr>`;
+    }
+  }
+
+  function updateStats() {
+    const todayStr = formatDate(today);
+    const weekEnd = new Date(today); weekEnd.setDate(today.getDate() + 7);
+    document.getElementById('s-total').textContent = allTrips.length;
+    document.getElementById('s-today').textContent = allTrips.filter(t => formatDate(new Date(t.departure_datetime)) === todayStr).length;
+    document.getElementById('s-week').textContent = allTrips.filter(t => { const d = new Date(t.departure_datetime); return d >= today && d <= weekEnd; }).length;
+    document.getElementById('s-cancelled').textContent = allTrips.filter(t => t.status === 'cancelled').length;
+  }
+
+  function filterTrips() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const cls = document.getElementById('class-filter').value;
+    const status = document.getElementById('status-filter').value;
+    const dateStr = formatDate(selectedDate);
+
+    filteredTrips = allTrips.filter(t => {
+      const tripDate = formatDate(new Date(t.departure_datetime));
+      const matchDate = tripDate === dateStr;
+      const matchSearch = !search || (t.origin||'').toLowerCase().includes(search) || (t.destination||'').toLowerCase().includes(search) || (t.driver_name||'').toLowerCase().includes(search);
+      const matchClass = !cls || t.class === cls;
+      const matchStatus = !status || t.status === status;
+      return matchDate && matchSearch && matchClass && matchStatus;
+    });
+
+    document.getElementById('planning-trip-count').textContent = filteredTrips.length + ' voyage(s)';
+    document.getElementById('pagination-info').textContent = filteredTrips.length + ' voyage(s)';
+    renderTrips(filteredTrips);
+  }
+
+  function renderTrips(trips) {
+    const tbody = document.getElementById('trips-body');
+    if (!trips.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="8">
+          <div class="empty-state">
+            <div class="empty-icon">🚌</div>
+            <h3>Aucun voyage pour cette date</h3>
+            <p style="font-size:0.85rem;color:var(--gray);margin:8px 0 16px;">Créez un nouveau voyage ou dupliquez les voyages d'une autre date</p>
+            <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Créer un voyage</button>
+          </div>
+        </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = trips.map(t => `
+      <tr>
+        <td>
+          <div class="route-cell">
+            <div class="route-icon"><i class="fa-solid fa-bus"></i></div>
+            <div>
+              <div class="route-name">${t.origin||'?'} → ${t.destination||'?'}</div>
+              <div class="route-plate">${t.plate_number||'N/A'}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div style="font-weight:700;">${new Date(t.departure_datetime).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})}</div>
+          <div style="font-size:0.8rem;color:var(--primary);font-weight:700;">${new Date(t.departure_datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
+        </td>
+        <td>
+          ${t.arrival_datetime
+            ? `<div style="font-weight:600;">${new Date(t.arrival_datetime).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})}</div>
+               <div style="font-size:0.8rem;color:var(--gray);">${new Date(t.arrival_datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>`
+            : '<span style="color:var(--gray-light);">—</span>'}
+        </td>
+        <td><div style="font-weight:600;">${t.driver_name||'N/A'}</div></td>
+        <td>${classTag(t.class)}</td>
+        <td><span style="font-weight:700;color:var(--primary);">${Number(t.base_price).toLocaleString('fr-FR')} F</span></td>
+        <td>${statusBadge(t.status)}</td>
+        <td>
+          <div class="action-btns">
+            <button class="action-btn duplicate" title="Dupliquer au lendemain" onclick="duplicateTrip(${t.id})">
+              <i class="fa-solid fa-copy"></i>
+            </button>
+            <button class="action-btn edit" title="Modifier" onclick="editTrip(${t.id})">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button class="action-btn cancel" title="Annuler" onclick="cancelTrip(${t.id})">
+              <i class="fa-solid fa-ban"></i>
+            </button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  // MODAL
+  async function openModal(prefillDate = null) {
+    document.getElementById('voyage-form') && document.getElementById('voyage-form').reset();
+    document.getElementById('modal-alert').innerHTML = '';
+    document.getElementById('modal-overlay').classList.add('open');
+
+    // Date par défaut = date sélectionnée dans le calendrier
+    const dep = new Date(selectedDate);
+    dep.setHours(8, 0, 0, 0);
+    const arr = new Date(selectedDate);
+    arr.setHours(11, 0, 0, 0);
+    const toLocal = d => new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    document.getElementById('f-departure').value = toLocal(dep);
+    document.getElementById('f-arrival').value = toLocal(arr);
+
+    await loadRoutes();
+    await loadBuses();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    selectedRoute = null;
+    document.querySelectorAll('.route-option').forEach(r => r.classList.remove('selected'));
+  }
+
+  async function loadRoutes() {
+    const res = await fetch(`${API}/agencies`, { headers: { 'Authorization': `Bearer ${token}` } });
+    // On charge les routes directement
+    const routesRes = await fetch(`${API}/routes`, { headers: { 'Authorization': `Bearer ${token}` } });
+    if (!routesRes.ok) {
+      document.getElementById('route-select-grid').innerHTML = '<div style="grid-column:span 2;text-align:center;color:var(--error);">Erreur chargement routes</div>';
+      return;
+    }
+    const routes = await routesRes.json();
+    document.getElementById('route-select-grid').innerHTML = routes.map(r => `
+      <div class="route-option" onclick="selectRoute(this, ${r.id})" data-route-id="${r.id}">
+        <div class="route-option-cities">${r.origin} → ${r.destination}</div>
+        <div class="route-option-info">${r.distance_km}km • ~${Math.floor(r.estimated_duration_min/60)}h${(r.estimated_duration_min%60)||''}</div>
+      </div>`).join('');
+  }
+
+  async function loadBuses() {
+    const res = await fetch(`${API}/buses`, { headers: { 'Authorization': `Bearer ${token}` } });
+    if (!res.ok) return;
+    const buses = await res.json();
+    document.getElementById('f-bus').innerHTML = '<option value="">Choisir un bus...</option>' +
+      buses.map(b => `<option value="${b.id}">${b.plate_number} (${b.total_seats} places — ${b.class})</option>`).join('');
+  }
+
+  function selectRoute(el, routeId) {
+    document.querySelectorAll('.route-option').forEach(r => r.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedRoute = routeId;
+  }
+
+  function updatePriceSuggestion() {
+    const cls = document.getElementById('f-class').value;
+    const suggestions = { standard: 8000, vip: 12000, express: 15000 };
+    if (!document.getElementById('f-price').value) {
+      document.getElementById('f-price').value = suggestions[cls];
+    }
+  }
+
+  async function saveVoyage() {
+    const btn = document.getElementById('save-btn');
+    const busId = document.getElementById('f-bus').value;
+    const driver = document.getElementById('f-driver').value;
+    const departure = document.getElementById('f-departure').value;
+    const arrival = document.getElementById('f-arrival').value;
+    const cls = document.getElementById('f-class').value;
+    const price = document.getElementById('f-price').value;
+
+    if (!selectedRoute) { showModalAlert('Veuillez sélectionner une ligne de trajet.', 'warning'); return; }
+    if (!busId || !driver || !departure || !price) { showModalAlert('Veuillez remplir tous les champs obligatoires.', 'warning'); return; }
+
+    btn.innerHTML = '<span class="loader"></span> Enregistrement...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API}/trips`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({
+          route_id: selectedRoute,
+          bus_id: parseInt(busId),
+          driver_name: driver,
+          departure_datetime: departure,
+          arrival_datetime: arrival || null,
+          base_price: parseFloat(price),
+          class: cls
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showModalAlert('✅ Voyage créé avec succès !', 'success');
+        setTimeout(() => { closeModal(); loadTrips(); }, 1000);
+      } else {
+        showModalAlert(data.message || 'Erreur lors de la création');
+      }
+    } catch(e) {
+      showModalAlert('Impossible de joindre le serveur.');
+    } finally {
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Enregistrer';
+      btn.disabled = false;
+    }
+  }
+
+  async function duplicateTrip(id) {
+    if (!confirm('Dupliquer ce voyage pour le lendemain ?')) return;
+    try {
+      const res = await fetch(`${API}/trips/dupliquer/${id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('✅ ' + data.message);
+        loadTrips();
+      } else {
+        alert('Erreur: ' + data.message);
+      }
+    } catch(e) { alert('Impossible de joindre le serveur.'); }
+  }
+
+  async function duplicateAllToNextDay() {
+    if (!filteredTrips.length) { alert('Aucun voyage à dupliquer pour cette date.'); return; }
+    const nextDay = new Date(selectedDate);
+    nextDay.setDate(nextDay.getDate() + 1);
+    if (!confirm(`Dupliquer les ${filteredTrips.length} voyage(s) du ${formatDate(selectedDate)} vers le ${formatDate(nextDay)} ?`)) return;
+
+    let success = 0;
+    for (const t of filteredTrips) {
+      try {
+        const res = await fetch(`${API}/trips/dupliquer/${t.id}`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) success++;
+      } catch(e) {}
+    }
+    alert(`✅ ${success} voyage(s) dupliqué(s) pour le ${formatDate(nextDay)}`);
+    loadTrips();
+  }
+
+  async function cancelTrip(id) {
+    if (!confirm('Voulez-vous vraiment annuler ce voyage ?')) return;
+    try {
+      await fetch(`${API}/trips/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ status: 'cancelled' })
+      });
+      loadTrips();
+    } catch(e) { alert('Erreur lors de l\'annulation'); }
+  }
+
+  function editTrip(id) { openModal(); }
+
+  function showModalAlert(msg, type='error') {
+    const icons = { error:'circle-xmark', success:'circle-check', warning:'triangle-exclamation' };
+    document.getElementById('modal-alert').innerHTML = `<div class="alert alert-${type}"><i class="fa-solid fa-${icons[type]}"></i> ${msg}</div>`;
+  }
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = 'login.html';
+  }
+
+  updatePlanningHeader();
+  loadTrips();
+</script>
+</body>
+</html>

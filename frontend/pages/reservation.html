@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Réservation — BusTickets</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { background: #f1f5f9; }
+    .navbar {
+      background: white; border-bottom: 1px solid var(--border);
+      padding: 0 60px; height: 68px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .navbar-brand {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 1.4rem; font-weight: 800; color: var(--primary);
+    }
+    .navbar-brand .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; color: white; font-size: 1.1rem;
+    }
+    .navbar-brand span { color: var(--secondary); }
+
+    .steps-bar { background: white; border-bottom: 1px solid var(--border); padding: 20px 60px; }
+    .steps-wrap { display: flex; align-items: center; justify-content: center; max-width: 700px; margin: 0 auto; }
+    .step { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .step-circle {
+      width: 36px; height: 36px; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center; font-weight: 700;
+      font-size: 0.9rem; flex-shrink: 0; border: 2px solid var(--border);
+      background: white; color: var(--gray);
+    }
+    .step.active .step-circle { background: var(--primary); border-color: var(--primary); color: white; box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+    .step.done .step-circle { background: var(--success); border-color: var(--success); color: white; }
+    .step-label { font-size: 0.85rem; font-weight: 600; color: var(--gray); }
+    .step.active .step-label { color: var(--primary); }
+    .step.done .step-label { color: var(--success); }
+    .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 8px; }
+    .step-line.done { background: var(--success); }
+
+    .reservation-wrap {
+      max-width: 1100px; margin: 40px auto; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr 380px; gap: 24px;
+    }
+
+    .trip-info-card {
+      background: linear-gradient(135deg, var(--dark), var(--dark-2));
+      border-radius: var(--radius-lg); padding: 24px; color: white; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 24px; min-height: 110px;
+    }
+    .trip-route-display { flex: 1; display: flex; align-items: center; gap: 16px; }
+    .trip-city-box { text-align: center; }
+    .trip-city-time { font-size: 1.6rem; font-weight: 800; }
+    .trip-city-name { font-size: 0.85rem; opacity: 0.7; margin-top: 2px; }
+    .trip-arrow-box { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .trip-duration-badge { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+    .trip-arrow-line { width: 100%; height: 2px; background: linear-gradient(to right, rgba(255,255,255,0.3), white, rgba(255,255,255,0.3)); position: relative; }
+    .trip-arrow-line::after { content: '🚌'; position: absolute; right: -8px; top: -12px; font-size: 1.2rem; }
+    .trip-meta { display: flex; flex-direction: column; gap: 8px; min-width: 170px; }
+    .trip-meta-item { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; opacity: 0.85; }
+    .trip-meta-item i { color: var(--secondary); width: 16px; }
+    .trip-price-box { text-align: center; }
+    .trip-price-amount { font-size: 1.8rem; font-weight: 800; color: var(--secondary); }
+    .trip-price-label { font-size: 0.78rem; opacity: 0.7; }
+
+    .seat-card { background: white; border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+    .seat-card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .seat-card-title { font-size: 1rem; font-weight: 700; color: var(--dark); }
+    .seat-legend { display: flex; align-items: center; gap: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; color: var(--gray); }
+    .legend-dot { width: 16px; height: 16px; border-radius: 4px; }
+    .seat-card-body { padding: 24px; }
+
+    .bus-plan { background: var(--bg); border-radius: 16px; padding: 24px; position: relative; max-width: 400px; margin: 0 auto; }
+    .bus-front { background: linear-gradient(135deg, var(--dark), var(--dark-2)); border-radius: 12px 12px 4px 4px; padding: 12px 20px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; color: white; }
+    .bus-front-label { font-size: 0.78rem; font-weight: 700; opacity: 0.7; }
+    .bus-steering { font-size: 1.4rem; }
+    .seat-grid { display: grid; gap: 8px; }
+    .seat-row { display: grid; grid-template-columns: 1fr 1fr 20px 1fr 1fr; gap: 8px; align-items: center; }
+    .seat {
+      width: 100%; aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--border);
+      background: white; cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; color: var(--gray);
+    }
+    .seat:hover:not(.occupied):not(.selected) { border-color: var(--primary); background: var(--primary-light); color: var(--primary); transform: scale(1.05); }
+    .seat.selected { background: var(--primary); border-color: var(--primary); color: white; box-shadow: 0 4px 12px rgba(37,99,235,0.4); transform: scale(1.05); }
+    .seat.occupied { background: #f1f5f9; border-color: #e2e8f0; color: #cbd5e1; cursor: not-allowed; }
+    .bus-back { background: var(--bg); border: 2px dashed var(--border); border-radius: 4px 4px 12px 12px; padding: 8px; margin-top: 12px; text-align: center; font-size: 0.75rem; color: var(--gray); font-weight: 600; }
+    .row-number { font-size: 0.7rem; color: var(--gray-light); font-weight: 600; text-align: center; margin-bottom: 4px; }
+
+    .form-card { background: white; border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; }
+    .form-card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, var(--primary-light), white); }
+    .form-card-title { font-size: 1rem; font-weight: 700; color: var(--dark); }
+    .form-card-subtitle { font-size: 0.82rem; color: var(--gray); margin-top: 4px; }
+    .form-card-body { padding: 24px; }
+
+    .summary-card { background: white; border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: visible; position: sticky; top: 90px; max-height: 90vh; overflow-y: auto; }
+    .summary-header { padding: 20px 24px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, var(--dark), var(--dark-2)); color: white; }
+    .summary-title { font-size: 1rem; font-weight: 700; }
+    .summary-body { padding: 24px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { color: var(--gray); font-weight: 500; }
+    .summary-value { font-weight: 700; color: var(--dark); text-align: right; }
+    .summary-total { background: var(--primary-light); border-radius: var(--radius); padding: 16px; margin-top: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .summary-total-label { font-weight: 700; color: var(--primary); }
+    .summary-total-amount { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+
+    .payment-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .payment-option { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: var(--transition); }
+    .payment-option:hover { border-color: var(--primary); }
+    .payment-option.selected { border-color: var(--primary); background: var(--primary-light); }
+    .payment-option input { display: none; }
+    .payment-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .payment-name { font-weight: 700; font-size: 0.9rem; color: var(--dark); }
+    .payment-desc { font-size: 0.78rem; color: var(--gray); }
+
+    .selected-seat-display { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: var(--primary-light); border-radius: var(--radius); margin-top: 16px; }
+    .selected-seat-num { width: 44px; height: 44px; border-radius: 10px; background: var(--primary); color: white; font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
+
+    .class-badge { padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+    .class-standard { background: #dbeafe; color: #1e40af; }
+    .class-vip { background: #fef3c7; color: #92400e; }
+    .class-express { background: #fce7f3; color: #9d174d; }
+
+    .loading-trip { text-align: center; color: rgba(255,255,255,0.6); width: 100%; padding: 20px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="logo-icon"><i class="fa-solid fa-bus"></i></div>
+    Bus<span>Tickets</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="btn btn-outline" onclick="window.location.href='../index.html'">
+      <i class="fa-solid fa-arrow-left"></i> Retour
+    </button>
+    <div style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;color:var(--gray);">
+      <i class="fa-solid fa-user-circle" style="font-size:1.2rem;color:var(--primary);"></i>
+      <span id="nav-username">Chargement...</span>
+    </div>
+  </div>
+</nav>
+
+<div class="steps-bar">
+  <div class="steps-wrap">
+    <div class="step done" id="step-1"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Recherche</div></div>
+    <div class="step-line done"></div>
+    <div class="step active" id="step-2"><div class="step-circle">2</div><div class="step-label">Siège & Passager</div></div>
+    <div class="step-line"></div>
+    <div class="step" id="step-3"><div class="step-circle">3</div><div class="step-label">Paiement</div></div>
+    <div class="step-line"></div>
+    <div class="step" id="step-4"><div class="step-circle">4</div><div class="step-label">Confirmation</div></div>
+  </div>
+</div>
+
+<div class="reservation-wrap">
+  <div>
+    <div class="trip-info-card" id="trip-info-card">
+      <div class="loading-trip">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;"></i>
+        <p style="margin-top:8px;font-size:0.9rem;">Chargement du voyage...</p>
+      </div>
+    </div>
+
+    <div class="seat-card">
+      <div class="seat-card-header">
+        <div class="seat-card-title"><i class="fa-solid fa-couch" style="color:var(--primary);margin-right:8px;"></i>Choisissez votre siège</div>
+        <div class="seat-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:white;border:2px solid var(--border);"></div> Libre</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--primary);"></div> Sélectionné</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f1f5f9;border:2px solid #e2e8f0;"></div> Occupé</div>
+        </div>
+      </div>
+      <div class="seat-card-body">
+        <div class="bus-plan">
+          <div class="bus-front">
+            <div><div class="bus-front-label">AVANT DU BUS</div><div style="font-size:0.72rem;opacity:0.6;">Chauffeur</div></div>
+            <div class="bus-steering">🚌</div>
+          </div>
+          <div class="seat-grid" id="seat-grid"></div>
+          <div class="bus-back">🚪 SORTIE ARRIÈRE</div>
+        </div>
+        <div id="seat-selected-display" style="display:none;" class="selected-seat-display">
+          <div class="selected-seat-num" id="selected-seat-num">-</div>
+          <div>
+            <div style="font-weight:700;color:var(--primary);">Siège sélectionné</div>
+            <div style="font-size:0.82rem;color:var(--gray);">Cliquez sur un autre siège pour changer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-header">
+        <div class="form-card-title"><i class="fa-solid fa-user" style="color:var(--primary);margin-right:8px;"></i>Informations du passager</div>
+        <div class="form-card-subtitle">Ces informations seront imprimées sur votre ticket</div>
+      </div>
+      <div class="form-card-body">
+        <div id="form-alert"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Prénom *</label>
+            <div class="input-icon"><i class="fa-solid fa-user icon"></i><input type="text" id="p-prenom" class="form-control" placeholder="Prénom" required/></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom *</label>
+            <div class="input-icon"><i class="fa-solid fa-user icon"></i><input type="text" id="p-nom" class="form-control" placeholder="Nom de famille" required/></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Numéro CNI / Passeport *</label>
+          <div class="input-icon"><i class="fa-solid fa-id-card icon"></i><input type="text" id="p-cni" class="form-control" placeholder="Ex: 123456789" required/></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Téléphone</label>
+          <div class="input-icon"><i class="fa-solid fa-phone icon"></i><input type="tel" id="p-phone" class="form-control" placeholder="+237 6XX XXX XXX"/></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email (pour recevoir le ticket)</label>
+          <div class="input-icon"><i class="fa-solid fa-envelope icon"></i><input type="email" id="p-email" class="form-control" placeholder="email@exemple.com"/></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="summary-card">
+      <div class="summary-header"><div class="summary-title"><i class="fa-solid fa-receipt" style="margin-right:8px;"></i>Récapitulatif</div></div>
+      <div class="summary-body">
+        <div id="summary-alert"></div>
+        <div class="summary-row"><span class="summary-label">Trajet</span><span class="summary-value" id="sum-route">—</span></div>
+        <div class="summary-row"><span class="summary-label">Date départ</span><span class="summary-value" id="sum-date">—</span></div>
+        <div class="summary-row"><span class="summary-label">Heure</span><span class="summary-value" id="sum-time">—</span></div>
+        <div class="summary-row"><span class="summary-label">Chauffeur</span><span class="summary-value" id="sum-driver">—</span></div>
+        <div class="summary-row"><span class="summary-label">Bus</span><span class="summary-value" id="sum-bus">—</span></div>
+        <div class="summary-row"><span class="summary-label">Siège</span><span class="summary-value" id="sum-seat"><span style="color:var(--gray-light);font-weight:400;">Non sélectionné</span></span></div>
+        <div class="summary-row"><span class="summary-label">Classe</span><span class="summary-value" id="sum-class">—</span></div>
+        <div class="summary-total"><span class="summary-total-label">Total à payer</span><span class="summary-total-amount" id="sum-price">— FCFA</span></div>
+
+        <div style="margin-top:24px;">
+          <div style="font-size:0.85rem;font-weight:700;color:var(--dark);margin-bottom:12px;"><i class="fa-solid fa-credit-card" style="color:var(--primary);margin-right:6px;"></i>Mode de paiement</div>
+          <div class="payment-options">
+
+            <label class="payment-option selected" onclick="selectPayment(this,'mtn_money')">
+              <input type="radio" name="payment" value="mtn_money" checked/>
+              <div class="payment-icon" style="background:#fef3c7;">📱</div>
+              <div><div class="payment-name">MTN Mobile Money</div><div class="payment-desc">Code secret à 5 chiffres</div></div>
+            </label>
+            <div class="payment-form-expand open" id="form-mtn_money">
+              <div class="payment-form-inner">
+                <div class="form-group">
+                  <label class="form-label">Numéro MTN Mobile Money</label>
+                  <input type="tel" class="form-control" id="mtn-phone" placeholder="+237 67X XXX XXX"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Montant à payer (FCFA)</label>
+                  <input type="text" class="form-control" id="mtn-amount" readonly style="font-weight:800;color:var(--primary);background:white;"/>
+                </div>
+                <button type="button" class="btn btn-secondary btn-full" style="font-size:0.85rem;padding:10px;" onclick="sendSmsCode('mtn')">
+                  <i class="fa-solid fa-paper-plane"></i> Envoyer le code de confirmation
+                </button>
+                <div id="mtn-sms-zone"></div>
+              </div>
+            </div>
+
+            <label class="payment-option" onclick="selectPayment(this,'orange_money')">
+              <input type="radio" name="payment" value="orange_money"/>
+              <div class="payment-icon" style="background:#fff7ed;">🟠</div>
+              <div><div class="payment-name">Orange Money</div><div class="payment-desc">Code secret à 4 chiffres</div></div>
+            </label>
+            <div class="payment-form-expand" id="form-orange_money">
+              <div class="payment-form-inner">
+                <div class="form-group">
+                  <label class="form-label">Numéro Orange Money</label>
+                  <input type="tel" class="form-control" id="orange-phone" placeholder="+237 69X XXX XXX"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Montant à payer (FCFA)</label>
+                  <input type="text" class="form-control" id="orange-amount" readonly style="font-weight:800;color:var(--primary);background:white;"/>
+                </div>
+                <button type="button" class="btn btn-secondary btn-full" style="font-size:0.85rem;padding:10px;" onclick="sendSmsCode('orange')">
+                  <i class="fa-solid fa-paper-plane"></i> Envoyer le code de confirmation
+                </button>
+                <div id="orange-sms-zone"></div>
+              </div>
+            </div>
+
+            <label class="payment-option" onclick="selectPayment(this,'carte')">
+              <input type="radio" name="payment" value="carte"/>
+              <div class="payment-icon" style="background:#eff6ff;">💳</div>
+              <div><div class="payment-name">Carte bancaire</div><div class="payment-desc">Visa / Mastercard</div></div>
+            </label>
+            <div class="payment-form-expand" id="form-carte">
+              <div class="payment-form-inner">
+                <div class="form-group">
+                  <label class="form-label">Numéro de carte</label>
+                  <input type="text" class="form-control" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19"/>
+                </div>
+                <div class="card-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Date d'expiration</label>
+                    <input type="text" class="form-control" id="card-expiry" placeholder="MM/AA" maxlength="5"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">CVV</label>
+                    <input type="text" class="form-control" id="card-cvv" placeholder="123" maxlength="3"/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Montant à payer (FCFA)</label>
+                  <input type="text" class="form-control" id="card-amount" readonly style="font-weight:800;color:var(--primary);background:white;"/>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-full" onclick="proceedBooking()" id="book-btn">
+          <i class="fa-solid fa-ticket"></i> Confirmer la réservation
+        </button>
+        <div style="text-align:center;margin-top:14px;font-size:0.78rem;color:var(--gray);">
+          <i class="fa-solid fa-shield-halved" style="color:var(--success);margin-right:4px;"></i>
+          Paiement 100% sécurisé — Ticket envoyé instantanément
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+  const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  let selectedSeat = null;
+  let selectedPayment = 'mtn_money';
+  let currentTrip = null;
+
+  if (!token) window.location.href = 'login.html';
+  if (user.full_name) document.getElementById('nav-username').textContent = user.full_name;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const tripId = urlParams.get('trip');
+
+  function generateSeats(totalSeats = 40, occupiedSeats = []) {
+    const grid = document.getElementById('seat-grid');
+    grid.innerHTML = '';
+    const rows = Math.ceil(totalSeats / 4);
+    for (let r = 1; r <= rows; r++) {
+      const rowDiv = document.createElement('div');
+      rowDiv.innerHTML = `<div class="row-number">R${r}</div>`;
+      const seatsRow = document.createElement('div');
+      seatsRow.className = 'seat-row';
+      ['A','B','','C','D'].forEach(col => {
+        if (col === '') { seatsRow.appendChild(document.createElement('div')); return; }
+        const seatNum = `${r}${col}`;
+        const seatEl = document.createElement('div');
+        seatEl.className = 'seat' + (occupiedSeats.includes(seatNum) ? ' occupied' : '');
+        seatEl.textContent = seatNum;
+        if (!occupiedSeats.includes(seatNum)) seatEl.onclick = () => selectSeat(seatEl, seatNum);
+        seatsRow.appendChild(seatEl);
+      });
+      rowDiv.appendChild(seatsRow);
+      grid.appendChild(rowDiv);
+    }
+  }
+
+  function selectSeat(el, seatNum) {
+    document.querySelectorAll('.seat.selected').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedSeat = seatNum;
+    document.getElementById('seat-selected-display').style.display = 'flex';
+    document.getElementById('selected-seat-num').textContent = seatNum;
+    document.getElementById('sum-seat').innerHTML = `<span style="background:var(--primary);color:white;padding:3px 10px;border-radius:6px;font-weight:700;">${seatNum}</span>`;
+  }
+
+  let smsCode = { mtn: null, orange: null };
+  let codeVerified = false;
+
+  function selectPayment(el, method) {
+    document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPayment = method;
+    codeVerified = (method === 'carte'); // carte: pas de code SMS requis ici, juste les champs
+
+    document.querySelectorAll('.payment-form-expand').forEach(f => f.classList.remove('open'));
+    const target = document.getElementById('form-' + method);
+    if (target) target.classList.add('open');
+
+    updatePaymentAmounts();
+  }
+
+  function updatePaymentAmounts() {
+    const price = currentTrip ? Number(currentTrip.base_price).toLocaleString('fr-FR') : '0';
+    const mtnEl = document.getElementById('mtn-amount');
+    const orangeEl = document.getElementById('orange-amount');
+    const cardEl = document.getElementById('card-amount');
+    if (mtnEl) mtnEl.value = price + ' FCFA';
+    if (orangeEl) orangeEl.value = price + ' FCFA';
+    if (cardEl) cardEl.value = price + ' FCFA';
+  }
+
+  function sendSmsCode(provider) {
+    const phoneInput = document.getElementById(provider + '-phone');
+    const zone = document.getElementById(provider + '-sms-zone');
+    const phone = phoneInput.value.trim();
+
+    if (!phone || phone.length < 8) {
+      zone.innerHTML = `<div class="alert alert-warning" style="margin-top:10px;"><i class="fa-solid fa-triangle-exclamation"></i> Veuillez entrer un numéro de téléphone valide.</div>`;
+      return;
+    }
+
+    const digits = provider === 'mtn' ? 5 : 4;
+    const code = Math.floor(Math.random() * Math.pow(10, digits)).toString().padStart(digits, '0');
+    smsCode[provider] = code;
+    codeVerified = false;
+
+    zone.innerHTML = `
+      <div class="sms-sim-box" style="margin-top:10px;">
+        <i class="fa-solid fa-comment-sms"></i>
+        <div>Code envoyé par SMS au <strong>${phone}</strong> (simulation) : <strong style="color:var(--primary);">${code}</strong></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Entrez votre code secret ${provider === 'mtn' ? 'MTN (5 chiffres)' : 'Orange (4 chiffres)'}</label>
+        <input type="password" inputmode="numeric" maxlength="${digits}" class="form-control"
+               id="${provider}-pin-input" placeholder="${'•'.repeat(digits)}"
+               oninput="checkPin('${provider}', ${digits})" style="text-align:center;letter-spacing:8px;font-size:1.2rem;font-weight:800;"/>
+      </div>
+      <div id="${provider}-pin-result"></div>`;
+  }
+
+  function checkPin(provider, digits) {
+    const input = document.getElementById(provider + '-pin-input');
+    const result = document.getElementById(provider + '-pin-result');
+    if (input.value.length === digits) {
+      if (input.value === smsCode[provider]) {
+        codeVerified = true;
+        result.innerHTML = `<div class="alert alert-success" style="margin-top:10px;"><i class="fa-solid fa-circle-check"></i> Code vérifié ! Paiement autorisé.</div>`;
+      } else {
+        codeVerified = false;
+        result.innerHTML = `<div class="alert alert-error" style="margin-top:10px;"><i class="fa-solid fa-circle-xmark"></i> Code incorrect. Réessayez.</div>`;
+      }
+    } else {
+      codeVerified = false;
+      result.innerHTML = '';
+    }
+  }
+
+  function classBadge(cls) {
+    const map = { standard: ['Standard','class-standard'], vip: ['⭐ VIP','class-vip'], express: ['🚀 Express','class-express'] };
+    const [label, css] = map[cls] || map.standard;
+    return `<span class="class-badge ${css}">${label}</span>`;
+  }
+
+  async function loadTrip() {
+    if (!tripId) {
+      document.getElementById('trip-info-card').innerHTML = `
+        <div class="loading-trip">
+          <i class="fa-solid fa-triangle-exclamation" style="font-size:1.5rem;color:#f97316;"></i>
+          <p style="margin-top:8px;">Aucun voyage sélectionné.</p>
+          <a href="../index.html" style="color:#60a5fa;font-weight:600;font-size:0.9rem;">← Retour à l'accueil</a>
+        </div>`;
+      generateSeats(40, []);
+      return;
+    }
+    try {
+      const res = await fetch(`${API}/trips/detail/${tripId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Voyage introuvable');
+      const trip = await res.json();
+      currentTrip = trip;
+
+      const dep = new Date(trip.departure_datetime);
+      const arr = trip.arrival_datetime ? new Date(trip.arrival_datetime) : null;
+      const durationMin = arr ? Math.round((arr - dep) / 60000) : null;
+      const durationStr = durationMin ? `${Math.floor(durationMin/60)}h${(durationMin%60).toString().padStart(2,'0')}` : 'N/A';
+
+      document.getElementById('trip-info-card').innerHTML = `
+        <div class="trip-route-display">
+          <div class="trip-city-box">
+            <div class="trip-city-time">${dep.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
+            <div class="trip-city-name">${trip.origin}</div>
+          </div>
+          <div class="trip-arrow-box">
+            <div class="trip-duration-badge">⏱ ${durationStr}</div>
+            <div class="trip-arrow-line"></div>
+            <div style="font-size:0.72rem;opacity:0.6;">${trip.distance_km ? Number(trip.distance_km)+'km' : ''}</div>
+          </div>
+          <div class="trip-city-box">
+            <div class="trip-city-time">${arr ? arr.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '--:--'}</div>
+            <div class="trip-city-name">${trip.destination}</div>
+          </div>
+        </div>
+        <div class="trip-meta">
+          <div class="trip-meta-item"><i class="fa-solid fa-bus"></i> ${trip.plate_number}</div>
+          <div class="trip-meta-item"><i class="fa-solid fa-user-tie"></i> ${trip.driver_name}</div>
+          <div class="trip-meta-item"><i class="fa-solid fa-star"></i> ${classBadge(trip.class)}</div>
+          <div class="trip-meta-item"><i class="fa-solid fa-calendar"></i> ${dep.toLocaleDateString('fr-FR')}</div>
+        </div>
+        <div class="trip-price-box">
+          <div class="trip-price-amount">${Number(trip.base_price).toLocaleString('fr-FR')}</div>
+          <div class="trip-price-label">FCFA / personne</div>
+        </div>`;
+
+      document.getElementById('sum-route').textContent = `${trip.origin} → ${trip.destination}`;
+      document.getElementById('sum-date').textContent = dep.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+      document.getElementById('sum-time').textContent = dep.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('sum-driver').textContent = trip.driver_name;
+      document.getElementById('sum-bus').textContent = trip.plate_number;
+      document.getElementById('sum-class').innerHTML = classBadge(trip.class);
+      document.getElementById('sum-price').textContent = Number(trip.base_price).toLocaleString('fr-FR') + ' FCFA';
+
+      generateSeats(40, ['1A','3C','5B']); // sièges déjà occupés (exemple)
+      updatePaymentAmounts();
+
+    } catch(e) {
+      document.getElementById('trip-info-card').innerHTML = `
+        <div class="loading-trip">
+          <i class="fa-solid fa-triangle-exclamation" style="font-size:1.5rem;color:#ef4444;"></i>
+          <p style="margin-top:8px;">Erreur lors du chargement du voyage.</p>
+        </div>`;
+      generateSeats(40, []);
+    }
+  }
+
+  function showAlert(containerId, msg, type='error') {
+    const icons = { error:'circle-xmark', success:'circle-check', warning:'triangle-exclamation' };
+    document.getElementById(containerId).innerHTML = `<div class="alert alert-${type}"><i class="fa-solid fa-${icons[type]}"></i> ${msg}</div>`;
+    setTimeout(() => document.getElementById(containerId).innerHTML = '', 4000);
+  }
+
+  async function proceedBooking() {
+    const prenom = document.getElementById('p-prenom').value.trim();
+    const nom = document.getElementById('p-nom').value.trim();
+    const cni = document.getElementById('p-cni').value.trim();
+
+    if (!currentTrip) { showAlert('summary-alert', 'Voyage invalide.', 'error'); return; }
+    if (!selectedSeat) { showAlert('summary-alert', 'Veuillez sélectionner un siège.', 'warning'); return; }
+    if (!prenom || !nom || !cni) { showAlert('form-alert', 'Veuillez remplir les informations du passager.', 'warning'); return; }
+
+    if (selectedPayment === 'carte') {
+      const cardNum = document.getElementById('card-number').value.trim();
+      const cardExp = document.getElementById('card-expiry').value.trim();
+      const cardCvv = document.getElementById('card-cvv').value.trim();
+      if (!cardNum || !cardExp || !cardCvv) {
+        showAlert('summary-alert', 'Veuillez remplir les informations de la carte.', 'warning');
+        return;
+      }
+    } else {
+      if (!codeVerified) {
+        showAlert('summary-alert', 'Veuillez vérifier votre code secret avant de continuer.', 'warning');
+        return;
+      }
+    }
+
+    const btn = document.getElementById('book-btn');
+    btn.innerHTML = '<span class="loader"></span> Traitement en cours...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API}/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({
+          trip_id: currentTrip.id,
+          seat_id: 1,
+          passenger_name: `${prenom} ${nom}`,
+          passenger_id_number: cni,
+          payment_method: selectedPayment
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        data.tripSnapshot = {
+          origin: currentTrip.origin,
+          destination: currentTrip.destination,
+          departure_datetime: currentTrip.departure_datetime,
+          arrival_datetime: currentTrip.arrival_datetime,
+          distance_km: currentTrip.distance_km,
+          driver_name: currentTrip.driver_name,
+          plate_number: currentTrip.plate_number,
+          class: currentTrip.class,
+          seat: selectedSeat
+        };
+        localStorage.setItem('last_booking', JSON.stringify(data));
+        window.location.href = 'confirmation.html';
+      } else {
+        showAlert('summary-alert', data.message || 'Erreur lors de la réservation');
+      }
+    } catch(e) {
+      showAlert('summary-alert', 'Impossible de joindre le serveur.');
+    } finally {
+      btn.innerHTML = '<i class="fa-solid fa-ticket"></i> Confirmer la réservation';
+      btn.disabled = false;
+    }
+  }
+
+  loadTrip();
+</script>
+</body>
+</html>

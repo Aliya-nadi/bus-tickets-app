@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BusTickets — Réservez votre voyage</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, rgba(15,23,42,0.85) 0%, rgba(30,58,138,0.80) 60%, rgba(29,78,216,0.75) 100%), url("../images/bus-bg.jpg") center center / cover no-repeat;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-nav {
+      padding: 0 60px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .hero-brand .logo-icon {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hero-brand span { color: #f97316; }
+    .hero-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+    .hero-nav-links a {
+      color: rgba(255,255,255,0.75);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    .hero-nav-links a:hover { color: white; background: rgba(255,255,255,0.1); }
+    .hero-nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+    .hero-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px 80px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(249,115,22,0.15);
+      border: 1px solid rgba(249,115,22,0.3);
+      color: #fb923c;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: white;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      max-width: 700px;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #f97316, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      color: rgba(255,255,255,0.7);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin-bottom: 50px;
+      line-height: 1.7;
+    }
+
+    /* SEARCH BOX */
+    .search-box {
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      width: 100%;
+      max-width: 860px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .search-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .search-tab {
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      background: var(--bg);
+      color: var(--gray);
+    }
+    .search-tab.active {
+      background: var(--primary);
+      color: white;
+    }
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+    .search-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .search-field .input-wrap {
+      position: relative;
+    }
+    .search-field .input-wrap i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      font-size: 1rem;
+    }
+    .search-field input, .search-field select {
+      width: 100%;
+      padding: 14px 14px 14px 42px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: var(--dark);
+      outline: none;
+      transition: var(--transition);
+      background: var(--bg);
+      font-family: inherit;
+      font-weight: 500;
+    }
+    .search-field input:focus, .search-field select:focus {
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+    }
+    .btn-search {
+      background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(249,115,22,0.4);
+    }
+    .btn-search:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(249,115,22,0.5);
+    }
+
+    /* STATS */
+    .stats-bar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 20px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+    }
+    .stat-item { text-align: center; }
+    .stat-item .num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+    .stat-item .lbl {
+      font-size: 0.82rem;
+      color: var(--gray);
+      font-weight: 500;
+    }
+
+    /* SECTIONS */
+    .section { padding: 80px 60px; }
+    .section-header { text-align: center; margin-bottom: 52px; }
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 12px;
+    }
+    .section-subtitle { color: var(--gray); font-size: 1rem; max-width: 500px; margin: 0 auto; }
+
+    /* HOW IT WORKS */
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .how-card {
+      text-align: center;
+      padding: 36px 24px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      background: white;
+      position: relative;
+      transition: var(--transition);
+    }
+    .how-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .how-card .step-badge {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px; height: 28px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .how-card .icon-wrap {
+      width: 70px; height: 70px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 20px;
+    }
+    .how-card h3 { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 10px; }
+    .how-card p { font-size: 0.88rem; color: var(--gray); line-height: 1.6; }
+
+    /* DESTINATIONS */
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .dest-card {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      height: 200px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .dest-card:hover { transform: scale(1.02); box-shadow: var(--shadow-lg); }
+    .dest-card .dest-bg {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+    .dest-card .dest-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      color: white;
+    }
+    .dest-card .dest-name { font-size: 1.2rem; font-weight: 800; }
+    .dest-card .dest-info { font-size: 0.85rem; opacity: 0.85; }
+
+    /* RESULTS */
+    .results-section { padding: 40px 60px; background: var(--bg); }
+    .trip-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      padding: 24px 28px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      transition: var(--transition);
+    }
+    .trip-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+    .trip-agency {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 100px;
+    }
+    .agency-logo {
+      width: 50px; height: 50px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+    .agency-name { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-align: center; }
+    .trip-route {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .trip-city { text-align: center; }
+    .trip-time { font-size: 1.4rem; font-weight: 800; color: var(--dark); }
+    .trip-city-name { font-size: 0.85rem; color: var(--gray); font-weight: 500; }
+    .trip-line {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .trip-duration { font-size: 0.8rem; color: var(--gray); font-weight: 600; }
+    .trip-arrow {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      border-radius: 2px;
+      position: relative;
+    }
+    .trip-arrow::after {
+      content: '✈';
+      position: absolute;
+      right: -8px;
+      top: -10px;
+      font-size: 1rem;
+      color: var(--secondary);
+    }
+    .trip-info { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+    .trip-seats { font-size: 0.85rem; color: var(--success); font-weight: 600; }
+    .trip-class { font-size: 0.8rem; color: var(--gray); }
+    .trip-price { text-align: right; min-width: 120px; }
+    .price-amount { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+    .price-label { font-size: 0.8rem; color: var(--gray); margin-bottom: 10px; }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.7);
+      padding: 60px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    .footer-brand { color: white; font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; }
+    .footer-brand span { color: var(--secondary); }
+    .footer-desc { font-size: 0.9rem; line-height: 1.7; margin-bottom: 20px; }
+    .footer-col h4 { color: white; font-size: 0.95rem; font-weight: 700; margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a { font-size: 0.88rem; transition: var(--transition); }
+    .footer-col ul a:hover { color: white; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+      .search-grid { grid-template-columns: 1fr; }
+      .how-grid { grid-template-columns: 1fr 1fr; }
+      .dest-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 2.2rem; }
+      .section { padding: 50px 24px; }
+      .hero-nav { padding: 0 24px; }
+      .hero-nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <nav class="hero-nav">
+    <div class="hero-brand">
+      <div class="logo-icon"><i class="fa-solid fa-bus"></i></div>
+      Bus<span>Tickets</span>
+    </div>
+    <ul class="hero-nav-links">
+      <li><a href="#" class="active">Accueil</a></li>
+      <li><a href="#">Destinations</a></li>
+      <li><a href="#">Agences</a></li>
+      <li><a href="#">Tarifs</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+    <div class="hero-nav-actions">
+      <button class="btn btn-ghost" onclick="window.location.href='pages/login.html'">
+        <i class="fa-solid fa-right-to-bracket"></i> Connexion
+      </button>
+      <button class="btn btn-secondary" onclick="window.location.href='pages/register.html'">
+        <i class="fa-solid fa-user-plus"></i> S'inscrire
+      </button>
+    </div>
+  </nav>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="fa-solid fa-star"></i> #1 Plateforme de réservation de bus
+    </div>
+    <h1 class="hero-title">
+      Réservez votre voyage<br/>
+      <span>en toute simplicité</span>
+    </h1>
+    <p class="hero-subtitle">
+      Comparez les agences, choisissez votre siège et recevez votre ticket avec QR code en quelques clics.
+    </p>
+
+    <!-- SEARCH BOX -->
+    <div class="search-box">
+      <div class="search-tabs">
+        <button class="search-tab active"><i class="fa-solid fa-arrow-right"></i> Aller simple</button>
+        <button class="search-tab"><i class="fa-solid fa-arrows-left-right"></i> Aller-retour</button>
+      </div>
+      <div class="search-grid">
+        <div class="search-field">
+          <label><i class="fa-solid fa-location-dot"></i> Départ</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-circle-dot"></i>
+            <input type="text" id="origin" placeholder="Ville de départ"/>
+          </div>
+        </div>
+        <div class="search-field">
+          <label><i class="fa-solid fa-location-dot"></i> Arrivée</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-location-dot"></i>
+            <input type="text" id="destination" placeholder="Ville d'arrivée"/>
+          </div>
+        </div>
+        <div class="search-field">
+          <label><i class="fa-solid fa-calendar"></i> Date de départ</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-calendar-days"></i>
+            <input type="date" id="date"/>
+          </div>
+        </div>
+        <button class="btn-search" onclick="searchTrips()">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="num">50+</span>
+    <span class="lbl">Agences partenaires</span>
+  </div>
+  <div class="stat-item">
+    <span class="num">200+</span>
+    <span class="lbl">Destinations</span>
+  </div>
+  <div class="stat-item">
+    <span class="num">10K+</span>
+    <span class="lbl">Voyageurs satisfaits</span>
+  </div>
+  <div class="stat-item">
+    <span class="num">99%</span>
+    <span class="lbl">Taux de satisfaction</span>
+  </div>
+</div>
+
+<!-- RESULTS (caché par défaut) -->
+<div class="results-section" id="results-section" style="display:none;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+    <div>
+      <h2 style="font-size:1.4rem;font-weight:800;color:var(--dark);" id="results-title">Voyages disponibles</h2>
+      <p style="color:var(--gray);font-size:0.9rem;" id="results-count"></p>
+    </div>
+    <button class="btn btn-outline" onclick="closeResults()">
+      <i class="fa-solid fa-xmark"></i> Fermer
+    </button>
+  </div>
+  <div id="trips-list"></div>
+</div>
+
+<!-- COMMENT ÇA MARCHE -->
+<section class="section" style="background:var(--bg);">
+  <div class="section-header">
+    <div class="section-label"><i class="fa-solid fa-circle-info"></i> Fonctionnement</div>
+    <h2 class="section-title">Réservez en 4 étapes simples</h2>
+    <p class="section-subtitle">Un processus simple et rapide pour voyager en toute sérénité</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="step-badge">1</div>
+      <div class="icon-wrap" style="background:#eff6ff;">🔍</div>
+      <h3>Recherchez</h3>
+      <p>Entrez votre ville de départ, d'arrivée et la date souhaitée</p>
+    </div>
+    <div class="how-card">
+      <div class="step-badge">2</div>
+      <div class="icon-wrap" style="background:#fff7ed;">🪑</div>
+      <h3>Choisissez</h3>
+      <p>Sélectionnez votre voyage et votre siège préféré dans le bus</p>
+    </div>
+    <div class="how-card">
+      <div class="step-badge">3</div>
+      <div class="icon-wrap" style="background:#f0fdf4;">💳</div>
+      <h3>Payez</h3>
+      <p>Réglez en toute sécurité via Mobile Money ou carte bancaire</p>
+    </div>
+    <div class="how-card">
+      <div class="step-badge">4</div>
+      <div class="icon-wrap" style="background:#fdf4ff;">🎫</div>
+      <h3>Voyagez</h3>
+      <p>Recevez votre ticket avec QR code et montez à bord !</p>
+    </div>
+  </div>
+</section>
+
+<!-- DESTINATIONS -->
+<section class="section" style="background:white;">
+  <div class="section-header">
+    <div class="section-label"><i class="fa-solid fa-map-location-dot"></i> Destinations</div>
+    <h2 class="section-title">Destinations populaires</h2>
+    <p class="section-subtitle">Explorez les trajets les plus demandés</p>
+  </div>
+  <div class="dest-grid">
+    <div class="dest-card" onclick="fillSearch('Yaoundé','Douala')">
+      <div class="dest-bg" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6);">🏙️</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Yaoundé → Douala</div>
+        <div class="dest-info">À partir de 3 500 FCFA • 3h de route</div>
+      </div>
+    </div>
+    <div class="dest-card" onclick="fillSearch('Douala','Bafoussam')">
+      <div class="dest-bg" style="background:linear-gradient(135deg,#064e3b,#10b981);">🌿</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Douala → Bafoussam</div>
+        <div class="dest-info">À partir de 4 000 FCFA • 4h de route</div>
+      </div>
+    </div>
+    <div class="dest-card" onclick="fillSearch('Yaoundé','Bafoussam')">
+      <div class="dest-bg" style="background:linear-gradient(135deg,#7c2d12,#f97316);">🌄</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Yaoundé → Bafoussam</div>
+        <div class="dest-info">À partir de 4 500 FCFA • 5h de route</div>
+      </div>
+    </div>
+    <div class="dest-card" onclick="fillSearch('Douala','Buea')">
+      <div class="dest-bg" style="background:linear-gradient(135deg,#1e1b4b,#7c3aed);">🏔️</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Douala → Buea</div>
+        <div class="dest-info">À partir de 2 500 FCFA • 1h30 de route</div>
+      </div>
+    </div>
+    <div class="dest-card" onclick="fillSearch('Yaoundé','Ngaoundéré')">
+      <div class="dest-bg" style="background:linear-gradient(135deg,#164e63,#06b6d4);">🌅</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Yaoundé → Ngaoundéré</div>
+        <div class="dest-info">À partir de 8 000 FCFA • 10h de route</div>
+      </div>
+    </div>
+    <div class="dest-card" onclick="fillSearch('Douala','Kribi')">
+      <div class="dest-bg" style="background:linear-gradient(135deg,#065f46,#34d399);">🏖️</div>
+      <div class="dest-overlay">
+        <div class="dest-name">Douala → Kribi</div>
+        <div class="dest-info">À partir de 3 000 FCFA • 3h de route</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Bus<span>Tickets</span></div>
+      <p class="footer-desc">La plateforme de réservation de tickets de bus la plus simple et la plus rapide. Voyagez sereinement avec vos agences préférées.</p>
+      <div style="display:flex;gap:12px;">
+        <a href="#" style="width:36px;height:36px;background:rgba(255,255,255,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;transition:var(--transition);">
+          <i class="fa-brands fa-facebook-f"></i>
+        </a>
+        <a href="#" style="width:36px;height:36px;background:rgba(255,255,255,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;transition:var(--transition);">
+          <i class="fa-brands fa-twitter"></i>
+        </a>
+        <a href="#" style="width:36px;height:36px;background:rgba(255,255,255,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;transition:var(--transition);">
+          <i class="fa-brands fa-whatsapp"></i>
+        </a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Liens rapides</h4>
+      <ul>
+        <li><a href="#">Accueil</a></li>
+        <li><a href="#">Rechercher un voyage</a></li>
+        <li><a href="#">Mes billets</a></li>
+        <li><a href="#">Mon compte</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Agences</h4>
+      <ul>
+        <li><a href="#">Devenir partenaire</a></li>
+        <li><a href="#">Espace agence</a></li>
+        <li><a href="#">Tableau de bord</a></li>
+        <li><a href="#">Support agence</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Centre d'aide</a></li>
+        <li><a href="#">Politique de remboursement</a></li>
+        <li><a href="#">Conditions d'utilisation</a></li>
+        <li><a href="#">Contactez-nous</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 BusTickets. Tous droits réservés.</span>
+    <span>Fait avec ❤️ pour les voyageurs</span>
+  </div>
+</footer>
+
+<script>
+  const API = 'http://localhost:3000/api';
+
+  // Date minimum = aujourd'hui
+  document.getElementById('date').min = new Date().toISOString().split('T')[0];
+  document.getElementById('date').value = new Date().toISOString().split('T')[0];
+
+  function fillSearch(origin, destination) {
+    document.getElementById('origin').value = origin;
+    document.getElementById('destination').value = destination;
+    document.getElementById('origin').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeResults() {
+    document.getElementById('results-section').style.display = 'none';
+  }
+
+  async function searchTrips() {
+    const origin = document.getElementById('origin').value.trim();
+    const destination = document.getElementById('destination').value.trim();
+    const date = document.getElementById('date').value;
+
+    if (!origin || !destination || !date) {
+      alert('Veuillez remplir tous les champs de recherche.');
+      return;
+    }
+
+    const btn = document.querySelector('.btn-search');
+    btn.innerHTML = '<span class="loader" style="border-color:rgba(255,255,255,0.3);border-top-color:white;"></span> Recherche...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API}/trips/search?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&date=${date}`);
+      const trips = await res.json();
+
+      const section = document.getElementById('results-section');
+      const list = document.getElementById('trips-list');
+      const title = document.getElementById('results-title');
+      const count = document.getElementById('results-count');
+
+      title.textContent = `${origin} → ${destination}`;
+      count.textContent = `${trips.length} voyage(s) trouvé(s) pour le ${new Date(date).toLocaleDateString('fr-FR', {weekday:'long',year:'numeric',month:'long',day:'numeric'})}`;
+
+      if (trips.length === 0) {
+        list.innerHTML = `
+          <div style="text-align:center;padding:60px;background:white;border-radius:20px;border:2px dashed var(--border);">
+            <div style="font-size:3rem;margin-bottom:16px;">🔍</div>
+            <h3 style="color:var(--dark);margin-bottom:8px;">Aucun voyage trouvé</h3>
+            <p style="color:var(--gray);">Essayez une autre date ou une autre destination.</p>
+          </div>`;
+      } else {
+        list.innerHTML = trips.map(t => `
+          <div class="trip-card">
+            <div class="trip-agency">
+              <div class="agency-logo"><i class="fa-solid fa-bus"></i></div>
+              <div class="agency-name">${t.agency_name}</div>
+              <span class="badge badge-info">${t.class === 'vip' ? '⭐ VIP' : 'Standard'}</span>
+            </div>
+            <div class="trip-route">
+              <div class="trip-city">
+                <div class="trip-time">${new Date(t.departure_datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
+                <div class="trip-city-name">${t.origin}</div>
+              </div>
+              <div class="trip-line">
+                <div class="trip-duration">${t.estimated_duration_min ? Math.floor(t.estimated_duration_min/60)+'h'+((t.estimated_duration_min%60)||'') : 'N/A'}</div>
+                <div class="trip-arrow"></div>
+                <div style="font-size:0.75rem;color:var(--gray);">${t.distance_km ? t.distance_km+'km' : ''}</div>
+              </div>
+              <div class="trip-city">
+                <div class="trip-time">${t.arrival_datetime ? new Date(t.arrival_datetime).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '--:--'}</div>
+                <div class="trip-city-name">${t.destination}</div>
+              </div>
+            </div>
+            <div class="trip-info">
+              <div class="trip-seats"><i class="fa-solid fa-circle-check"></i> Places dispo</div>
+              <div class="trip-class">${t.plate_number}</div>
+            </div>
+            <div class="trip-price">
+              <div class="price-label">Prix / personne</div>
+              <div class="price-amount">${Number(t.base_price).toLocaleString('fr-FR')} FCFA</div>
+              <button class="btn btn-primary" onclick="reserverVoyage(${t.id})">
+                <i class="fa-solid fa-ticket"></i> Réserver
+              </button>
+            </div>
+          </div>`).join('');
+      }
+
+      section.style.display = 'block';
+      section.scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      alert('Erreur lors de la recherche. Vérifiez que le serveur est démarré.');
+    } finally {
+      btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Rechercher';
+      btn.disabled = false;
+    }
+  }
+
+  function reserverVoyage(tripId) {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'pages/login.html';
+      return;
+    }
+    window.location.href = `pages/reservation.html?trip=${tripId}`;
+  }
+
+  // Tabs
+  document.querySelectorAll('.search-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
